@@ -46,7 +46,7 @@
         "operationId": "GET_api_transactions_daily_summary",
         "parameters": [
           {
-            "name": "RecordedDate",
+            "name": "recordedDate",
             "in": "query",
             "schema": {
               "type": "string",
@@ -54,14 +54,14 @@
             }
           },
           {
-            "name": "TimePeriod",
+            "name": "timePeriod",
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/TimePeriod"
             }
           },
           {
-            "name": "AccountId",
+            "name": "accountId",
             "in": "query",
             "schema": {
               "type": "string",
@@ -69,7 +69,7 @@
             }
           },
           {
-            "name": "InstitutionId",
+            "name": "institutionId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -151,7 +151,7 @@
         "operationId": "GET_api_transactions_summary",
         "parameters": [
           {
-            "name": "RecordedDate",
+            "name": "recordedDate",
             "in": "query",
             "schema": {
               "type": "string",
@@ -159,14 +159,14 @@
             }
           },
           {
-            "name": "TimePeriod",
+            "name": "timePeriod",
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/TimePeriod"
             }
           },
           {
-            "name": "AccountId",
+            "name": "accountId",
             "in": "query",
             "schema": {
               "type": "string",
@@ -174,7 +174,7 @@
             }
           },
           {
-            "name": "InstitutionId",
+            "name": "institutionId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -214,7 +214,7 @@
         "operationId": "GET_api_transactions",
         "parameters": [
           {
-            "name": "Page",
+            "name": "page",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -222,7 +222,7 @@
             }
           },
           {
-            "name": "PageSize",
+            "name": "pageSize",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -230,21 +230,21 @@
             }
           },
           {
-            "name": "SortField",
+            "name": "sortField",
             "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "SortDirection",
+            "name": "sortDirection",
             "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "StartDate",
+            "name": "startDate",
             "in": "query",
             "schema": {
               "type": "string",
@@ -252,7 +252,7 @@
             }
           },
           {
-            "name": "EndDate",
+            "name": "endDate",
             "in": "query",
             "schema": {
               "type": "string",
@@ -260,7 +260,7 @@
             }
           },
           {
-            "name": "MinAmount",
+            "name": "minAmount",
             "in": "query",
             "schema": {
               "type": "number",
@@ -268,7 +268,7 @@
             }
           },
           {
-            "name": "MaxAmount",
+            "name": "maxAmount",
             "in": "query",
             "schema": {
               "type": "number",
@@ -276,21 +276,21 @@
             }
           },
           {
-            "name": "TransactionTypeCode",
+            "name": "transactionTypeCode",
             "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "TransactionCategoryCode",
+            "name": "transactionCategoryCode",
             "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "AccountId",
+            "name": "accountId",
             "in": "query",
             "schema": {
               "type": "string",
@@ -298,7 +298,7 @@
             }
           },
           {
-            "name": "Search",
+            "name": "search",
             "in": "query",
             "schema": {
               "type": "string"
@@ -565,7 +565,7 @@
         "operationId": "GET_api_spending_activity_by_period",
         "parameters": [
           {
-            "name": "StartDate",
+            "name": "startDate",
             "in": "query",
             "schema": {
               "type": "string",
@@ -573,7 +573,7 @@
             }
           },
           {
-            "name": "TimePeriod",
+            "name": "timePeriod",
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/TimePeriod"
@@ -717,7 +717,7 @@
         "operationId": "GET_api_institutions",
         "parameters": [
           {
-            "name": "Page",
+            "name": "page",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -725,7 +725,7 @@
             }
           },
           {
-            "name": "PageSize",
+            "name": "pageSize",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -733,14 +733,14 @@
             }
           },
           {
-            "name": "SortField",
+            "name": "sortField",
             "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "SortDirection",
+            "name": "sortDirection",
             "in": "query",
             "schema": {
               "type": "string"
@@ -779,14 +779,14 @@
         "operationId": "GET_api_insights_account_balances_by_account",
         "parameters": [
           {
-            "name": "TimePeriod",
+            "name": "timePeriod",
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/TimePeriod"
             }
           },
           {
-            "name": "AsOf",
+            "name": "asOf",
             "in": "query",
             "schema": {
               "type": "string",
@@ -794,7 +794,7 @@
             }
           },
           {
-            "name": "InstitutionId",
+            "name": "institutionId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -834,14 +834,14 @@
         "operationId": "GET_api_insights_account_balances_by_type",
         "parameters": [
           {
-            "name": "TimePeriod",
+            "name": "timePeriod",
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/TimePeriod"
             }
           },
           {
-            "name": "AsOf",
+            "name": "asOf",
             "in": "query",
             "schema": {
               "type": "string",
@@ -849,7 +849,7 @@
             }
           },
           {
-            "name": "InstitutionId",
+            "name": "institutionId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -889,14 +889,14 @@
         "operationId": "GET_api_insights_cashflow_over_time",
         "parameters": [
           {
-            "name": "Range",
+            "name": "range",
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/LookbackRange"
             }
           },
           {
-            "name": "AsOf",
+            "name": "asOf",
             "in": "query",
             "schema": {
               "type": "string",
@@ -904,7 +904,7 @@
             }
           },
           {
-            "name": "InstitutionId",
+            "name": "institutionId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -944,14 +944,14 @@
         "operationId": "GET_api_insights_networth",
         "parameters": [
           {
-            "name": "Range",
+            "name": "range",
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/LookbackRange"
             }
           },
           {
-            "name": "AsOf",
+            "name": "asOf",
             "in": "query",
             "schema": {
               "type": "string",
@@ -959,7 +959,7 @@
             }
           },
           {
-            "name": "InstitutionId",
+            "name": "institutionId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -999,14 +999,14 @@
         "operationId": "GET_api_insights_spending_over_time",
         "parameters": [
           {
-            "name": "TimePeriod",
+            "name": "timePeriod",
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/TimePeriod"
             }
           },
           {
-            "name": "AsOf",
+            "name": "asOf",
             "in": "query",
             "schema": {
               "type": "string",
@@ -1014,7 +1014,7 @@
             }
           },
           {
-            "name": "InstitutionId",
+            "name": "institutionId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -1087,7 +1087,7 @@
         "operationId": "GET_api_accounts_balance_summary",
         "parameters": [
           {
-            "name": "RecordedDate",
+            "name": "recordedDate",
             "in": "query",
             "schema": {
               "type": "string",
@@ -1095,7 +1095,7 @@
             }
           },
           {
-            "name": "TimePeriod",
+            "name": "timePeriod",
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/TimePeriod"
@@ -1189,7 +1189,7 @@
             }
           },
           {
-            "name": "RecordedDate",
+            "name": "recordedDate",
             "in": "query",
             "schema": {
               "type": "string",
@@ -1197,7 +1197,7 @@
             }
           },
           {
-            "name": "TimePeriod",
+            "name": "timePeriod",
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/TimePeriod"
@@ -1269,7 +1269,7 @@
         "operationId": "GET_api_accounts",
         "parameters": [
           {
-            "name": "Page",
+            "name": "page",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -1277,7 +1277,7 @@
             }
           },
           {
-            "name": "PageSize",
+            "name": "pageSize",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -1285,28 +1285,28 @@
             }
           },
           {
-            "name": "SortField",
+            "name": "sortField",
             "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "SortDirection",
+            "name": "sortDirection",
             "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "AccountTypeCode",
+            "name": "accountTypeCode",
             "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "Institution",
+            "name": "institution",
             "in": "query",
             "schema": {
               "type": "string"

@@ -41,12 +41,12 @@ export interface AccountPagingFilters extends AccountFilters {
 
 function toAccountsQuery(params: AccountPagingFilters): NonNullable<GetApiAccountsData['query']> {
   return {
-    Page: params.page,
-    PageSize: params.pageSize,
-    SortField: params.sortField,
-    SortDirection: params.sortDirection,
-    AccountTypeCode: params.accountTypeCode,
-    Institution: params.institution,
+    page: params.page,
+    pageSize: params.pageSize,
+    sortField: params.sortField,
+    sortDirection: params.sortDirection,
+    accountTypeCode: params.accountTypeCode,
+    institution: params.institution,
   };
 }
 
@@ -84,7 +84,7 @@ export class AccountClient {
 
   balanceSummaryResource(timePeriodSignal: Signal<TimePeriod>) {
     return resource({
-      params: () => ({ TimePeriod: timePeriodSignal() }),
+      params: () => ({ timePeriod: timePeriodSignal() }),
       loader: async ({ params }) => {
         const response = await getApiAccountsBalanceSummary({
           httpClient: this.httpClient,
@@ -104,14 +104,14 @@ export class AccountClient {
     return resource({
       params: () => ({
         institutionId: institutionIdSignal(),
-        TimePeriod: timePeriodSignal(),
-        RecordedDate: formatDateOnly(recordedDateSignal()),
+        timePeriod: timePeriodSignal(),
+        recordedDate: formatDateOnly(recordedDateSignal()),
       }),
       loader: async ({ params }) => {
         const response = await getApiAccountsInstitutionInstitutionIdSummary({
           httpClient: this.httpClient,
           path: { institutionId: params.institutionId },
-          query: { TimePeriod: params.TimePeriod, RecordedDate: params.RecordedDate },
+          query: { timePeriod: params.timePeriod, recordedDate: params.recordedDate },
           throwOnError: true,
         });
         return response.data;

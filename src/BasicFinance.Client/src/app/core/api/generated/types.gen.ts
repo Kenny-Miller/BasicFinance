@@ -838,10 +838,10 @@ export type GetApiTransactionsDailySummaryData = {
     body?: never;
     path?: never;
     query?: {
-        RecordedDate?: string;
-        TimePeriod?: TimePeriod;
-        AccountId?: string;
-        InstitutionId?: number;
+        recordedDate?: string;
+        timePeriod?: TimePeriod;
+        accountId?: string;
+        institutionId?: number;
     };
     url: '/api/transactions/daily-summary';
 };
@@ -898,10 +898,10 @@ export type GetApiTransactionsSummaryData = {
     body?: never;
     path?: never;
     query?: {
-        RecordedDate?: string;
-        TimePeriod?: TimePeriod;
-        AccountId?: string;
-        InstitutionId?: number;
+        recordedDate?: string;
+        timePeriod?: TimePeriod;
+        accountId?: string;
+        institutionId?: number;
     };
     url: '/api/transactions/summary';
 };
@@ -928,18 +928,18 @@ export type GetApiTransactionsData = {
     body?: never;
     path?: never;
     query?: {
-        Page?: number;
-        PageSize?: number;
-        SortField?: string;
-        SortDirection?: string;
-        StartDate?: string;
-        EndDate?: string;
-        MinAmount?: number;
-        MaxAmount?: number;
-        TransactionTypeCode?: string;
-        TransactionCategoryCode?: string;
-        AccountId?: string;
-        Search?: string;
+        page?: number;
+        pageSize?: number;
+        sortField?: string;
+        sortDirection?: string;
+        startDate?: string;
+        endDate?: string;
+        minAmount?: number;
+        maxAmount?: number;
+        transactionTypeCode?: string;
+        transactionCategoryCode?: string;
+        accountId?: string;
+        search?: string;
     };
     url: '/api/transactions';
 };
@@ -1123,8 +1123,8 @@ export type GetApiSpendingActivityByPeriodData = {
     body?: never;
     path?: never;
     query?: {
-        StartDate?: string;
-        TimePeriod?: TimePeriod;
+        startDate?: string;
+        timePeriod?: TimePeriod;
     };
     url: '/api/spending/activity-by-period';
 };
@@ -1231,10 +1231,10 @@ export type GetApiInstitutionsData = {
     body?: never;
     path?: never;
     query?: {
-        Page?: number;
-        PageSize?: number;
-        SortField?: string;
-        SortDirection?: string;
+        page?: number;
+        pageSize?: number;
+        sortField?: string;
+        sortDirection?: string;
     };
     url: '/api/institutions';
 };
@@ -1261,9 +1261,9 @@ export type GetApiInsightsAccountBalancesByAccountData = {
     body?: never;
     path?: never;
     query?: {
-        TimePeriod?: TimePeriod;
-        AsOf?: string;
-        InstitutionId?: number;
+        timePeriod?: TimePeriod;
+        asOf?: string;
+        institutionId?: number;
     };
     url: '/api/insights/account-balances/by-account';
 };
@@ -1290,9 +1290,9 @@ export type GetApiInsightsAccountBalancesByTypeData = {
     body?: never;
     path?: never;
     query?: {
-        TimePeriod?: TimePeriod;
-        AsOf?: string;
-        InstitutionId?: number;
+        timePeriod?: TimePeriod;
+        asOf?: string;
+        institutionId?: number;
     };
     url: '/api/insights/account-balances/by-type';
 };
@@ -1319,9 +1319,9 @@ export type GetApiInsightsCashflowOverTimeData = {
     body?: never;
     path?: never;
     query?: {
-        Range?: LookbackRange;
-        AsOf?: string;
-        InstitutionId?: number;
+        range?: LookbackRange;
+        asOf?: string;
+        institutionId?: number;
     };
     url: '/api/insights/cashflow-over-time';
 };
@@ -1348,9 +1348,9 @@ export type GetApiInsightsNetworthData = {
     body?: never;
     path?: never;
     query?: {
-        Range?: LookbackRange;
-        AsOf?: string;
-        InstitutionId?: number;
+        range?: LookbackRange;
+        asOf?: string;
+        institutionId?: number;
     };
     url: '/api/insights/networth';
 };
@@ -1377,9 +1377,9 @@ export type GetApiInsightsSpendingOverTimeData = {
     body?: never;
     path?: never;
     query?: {
-        TimePeriod?: TimePeriod;
-        AsOf?: string;
-        InstitutionId?: number;
+        timePeriod?: TimePeriod;
+        asOf?: string;
+        institutionId?: number;
     };
     url: '/api/insights/spending-over-time';
 };
@@ -1431,8 +1431,8 @@ export type GetApiAccountsBalanceSummaryData = {
     body?: never;
     path?: never;
     query?: {
-        RecordedDate?: string;
-        TimePeriod?: TimePeriod;
+        recordedDate?: string;
+        timePeriod?: TimePeriod;
     };
     url: '/api/accounts/balance-summary';
 };
@@ -1498,8 +1498,8 @@ export type GetApiAccountsInstitutionInstitutionIdSummaryData = {
         institutionId: number;
     };
     query?: {
-        RecordedDate?: string;
-        TimePeriod?: TimePeriod;
+        recordedDate?: string;
+        timePeriod?: TimePeriod;
     };
     url: '/api/accounts/institution/{institutionId}/summary';
 };
@@ -1551,12 +1551,12 @@ export type GetApiAccountsData = {
     body?: never;
     path?: never;
     query?: {
-        Page?: number;
-        PageSize?: number;
-        SortField?: string;
-        SortDirection?: string;
-        AccountTypeCode?: string;
-        Institution?: string;
+        page?: number;
+        pageSize?: number;
+        sortField?: string;
+        sortDirection?: string;
+        accountTypeCode?: string;
+        institution?: string;
     };
     url: '/api/accounts';
 };

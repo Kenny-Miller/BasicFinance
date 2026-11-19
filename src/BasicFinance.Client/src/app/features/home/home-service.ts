@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 
 import { AccountClient, TotalBalanceBreakdown } from '../../core/data-access/account-client';
+import { InsightClient } from '../../core/data-access/insight-client';
 import { SpendingClient, SpendingOverTimeSummary } from '../../core/data-access/spending-client';
 import { Transaction, TransactionClient } from '../../core/data-access/transaction-client';
 import { PageService } from '../../core/page/page.service';
@@ -34,6 +35,7 @@ const EMPTY_SPENDING_OVER_TIME: SpendingOverTimeSummary = {
   providedIn: 'root',
 })
 export class HomeService {
+  private readonly insightClient = inject(InsightClient);
   private readonly accountClient = inject(AccountClient);
   private readonly transactionClient = inject(TransactionClient);
   private readonly spendingClient = inject(SpendingClient);

@@ -41,18 +41,18 @@ type TransactionsQuery = NonNullable<GetApiTransactionsData['query']>;
 
 function toTransactionsQuery(params: ListTransactionsParams): TransactionsQuery {
   return {
-    Page: params.page,
-    PageSize: params.pageSize,
-    SortField: params.sortField || undefined,
-    SortDirection: params.sortDirection || undefined,
-    StartDate: params.startDate || undefined,
-    EndDate: params.endDate || undefined,
-    MinAmount: params.minAmount,
-    MaxAmount: params.maxAmount,
-    TransactionTypeCode: params.transactionTypeCode || undefined,
-    TransactionCategoryCode: params.transactionCategoryCode || undefined,
-    AccountId: params.accountId || undefined,
-    Search: params.search || undefined,
+    page: params.page,
+    pageSize: params.pageSize,
+    sortField: params.sortField || undefined,
+    sortDirection: params.sortDirection || undefined,
+    startDate: params.startDate || undefined,
+    endDate: params.endDate || undefined,
+    minAmount: params.minAmount,
+    maxAmount: params.maxAmount,
+    transactionTypeCode: params.transactionTypeCode || undefined,
+    transactionCategoryCode: params.transactionCategoryCode || undefined,
+    accountId: params.accountId || undefined,
+    search: params.search || undefined,
   };
 }
 
@@ -94,8 +94,8 @@ export class TransactionClient {
   ) {
     return resource({
       params: () => ({
-        RecordedDate: formatDateOnly(recordedDateSignal()),
-        TimePeriod: timePeriodSignal(),
+        recordedDate: formatDateOnly(recordedDateSignal()),
+        timePeriod: timePeriodSignal(),
       }),
       loader: async ({ params }) => {
         const response = await getApiTransactionsSummary({
@@ -114,8 +114,8 @@ export class TransactionClient {
   ) {
     return resource({
       params: () => ({
-        RecordedDate: formatDateOnly(recordedDateSignal()),
-        TimePeriod: timePeriodSignal(),
+        recordedDate: formatDateOnly(recordedDateSignal()),
+        timePeriod: timePeriodSignal(),
       }),
       loader: async ({ params }) => {
         const response = await getApiTransactionsDailySummary({
