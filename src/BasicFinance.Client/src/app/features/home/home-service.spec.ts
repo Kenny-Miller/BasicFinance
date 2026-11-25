@@ -1,96 +1,115 @@
-import { signal } from '@angular/core';
+import { computed, ResourceSnapshot, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { AccountClient } from '../../core/data-access/account-client';
-import { SpendingClient } from '../../core/data-access/spending-client';
+import { InsightClient } from '../../core/data-access/insight-client';
 import { TransactionClient } from '../../core/data-access/transaction-client';
 import { PageService } from '../../core/page/page.service';
 import { HomeService } from './home-service';
 
+/**
+ * A stand-in for a `resource()` whose state each test drives directly. It has no value until
+ * `value` is set, and `loading` puts it back into the `loading` state, which clears its value the
+ * way a real resource does when its params change.
+ */
+function fakeResource() {
+  const value = signal<unknown>(undefined);
+  const error = signal<Error | undefined>(undefined);
+  const loading = signal(false);
+  let reloads = 0;
+
+  const snapshot = computed<ResourceSnapshot<unknown>>(() => {
+    const failure = error();
+    if (failure) {
+      return { status: 'error', error: failure };
+    }
+    if (loading() || value() === undefined) {
+      return { status: 'loading', value: undefined };
+    }
+    return { status: 'resolved', value: value() };
+  });
+
+  return {
+    ref: {
+      snapshot,
+      hasValue: () => {
+        const current = snapshot();
+        return current.status !== 'error' && current.value !== undefined;
+      },
+      value: () => {
+        const current = snapshot();
+        if (current.status === 'error') {
+          throw new Error('Resource is currently in an error state');
+        }
+        return current.value;
+      },
+      error: () => error(),
+      reload: () => {
+        reloads++;
+        return true;
+      },
+    },
+    value,
+    error,
+    loading,
+    reloads: () => reloads,
+  };
+}
+
 describe('HomeService', () => {
   let service: HomeService;
 
-  let balanceSummaryValue = signal<unknown>(null);
-  let balanceSummaryHasValue = signal(false);
-  let balanceSummaryError = signal<undefined | Error>(undefined);
+  let networth = fakeResource();
+  let balancesByType = fakeResource();
+  let spending = fakeResource();
+  let cashflow = fakeResource();
+  let recentTransactions = fakeResource();
 
-  let transactionsValue = signal<unknown>(null);
-  let transactionsHasValue = signal(false);
-  let transactionsError = signal<undefined | Error>(undefined);
+  let pageLoading = signal(false);
+  let pageError = signal<Error | undefined>(undefined);
+  let pageRefetches = 0;
 
-  let spendingValue = signal<unknown>(null);
-  let spendingHasValue = signal(false);
-  let spendingError = signal<undefined | Error>(undefined);
-
-  let institutionsLoading = signal(false);
-  let institutionsError = signal<null | Error>(null);
-  let refetchCounts = { balance: 0, transactions: 0, spending: 0, institutions: 0 };
+  function settleAll() {
+    networth.value.set({ points: [] });
+    balancesByType.value.set({ balances: [] });
+    spending.value.set({ periods: [] });
+    cashflow.value.set({ months: [] });
+    recentTransactions.value.set({ items: [] });
+  }
 
   beforeEach(() => {
-    balanceSummaryValue = signal(null);
-    balanceSummaryHasValue = signal(false);
-    balanceSummaryError = signal(undefined);
-    transactionsValue = signal(null);
-    transactionsHasValue = signal(false);
-    transactionsError = signal(undefined);
-    spendingValue = signal(null);
-    spendingHasValue = signal(false);
-    spendingError = signal(undefined);
-    institutionsLoading = signal(false);
-    institutionsError = signal(null);
-    refetchCounts = { balance: 0, transactions: 0, spending: 0, institutions: 0 };
+    networth = fakeResource();
+    balancesByType = fakeResource();
+    spending = fakeResource();
+    cashflow = fakeResource();
+    recentTransactions = fakeResource();
+    pageLoading = signal(false);
+    pageError = signal(undefined);
+    pageRefetches = 0;
 
     TestBed.configureTestingModule({
       providers: [
         {
-          provide: AccountClient,
+          provide: InsightClient,
           useValue: {
-            balanceSummaryResource: () => ({
-              hasValue: () => balanceSummaryHasValue(),
-              error: () => balanceSummaryError(),
-              value: () => balanceSummaryValue(),
-              reload: () => {
-                refetchCounts.balance++;
-                return true;
-              },
-            }),
+            networthResource: () => networth.ref,
+            accountBalancesByTypeResource: () => balancesByType.ref,
+            spendingOverTimeResource: () => spending.ref,
+            cashflowOverTimeResource: () => cashflow.ref,
           },
         },
         {
           provide: TransactionClient,
           useValue: {
-            listTransactions: () => ({
-              hasValue: () => transactionsHasValue(),
-              error: () => transactionsError(),
-              value: () => transactionsValue(),
-              reload: () => {
-                refetchCounts.transactions++;
-                return true;
-              },
-            }),
-          },
-        },
-        {
-          provide: SpendingClient,
-          useValue: {
-            spendingOverTimeSummaryResource: () => ({
-              hasValue: () => spendingHasValue(),
-              error: () => spendingError(),
-              value: () => spendingValue(),
-              reload: () => {
-                refetchCounts.spending++;
-                return true;
-              },
-            }),
+            listTransactions: () => recentTransactions.ref,
           },
         },
         {
           provide: PageService,
           useValue: {
-            loading: () => institutionsLoading(),
-            error: () => institutionsError(),
+            loading: () => pageLoading(),
+            error: () => pageError(),
             refetchAll: () => {
-              refetchCounts.institutions++;
+              pageRefetches++;
             },
           },
         },
@@ -99,157 +118,100 @@ describe('HomeService', () => {
     service = TestBed.inject(HomeService);
   });
 
-  it('should report loading until every resource has a value', () => {
-    expect(service.loading()).toBe(true);
-
-    balanceSummaryHasValue.set(true);
-    transactionsHasValue.set(true);
-    spendingHasValue.set(true);
-
-    expect(service.loading()).toBe(false);
+  it('should have no data and no error before anything loads', () => {
+    expect(service.data()).toBeUndefined();
+    expect(service.error()).toBeUndefined();
   });
 
-  it('should report an error when any resource errors', () => {
-    expect(service.error()).toBeFalsy();
+  it('should have no data until every resource has a value', () => {
+    networth.value.set({ points: [] });
+    balancesByType.value.set({ balances: [] });
+    spending.value.set({ periods: [] });
+    cashflow.value.set({ months: [] });
 
-    transactionsError.set(new Error('boom'));
+    expect(service.data()).toBeUndefined();
 
-    expect(service.error()).toBeTruthy();
+    recentTransactions.value.set({ items: [] });
+
+    expect(service.data()).toBeDefined();
   });
 
-  it('should keep reporting loading while institutions have not loaded', () => {
-    balanceSummaryHasValue.set(true);
-    transactionsHasValue.set(true);
-    spendingHasValue.set(true);
-    institutionsLoading.set(true);
+  it('should expose every resource value once all have loaded', () => {
+    settleAll();
+    const data = service.data();
 
-    expect(service.loading()).toBe(true);
-
-    institutionsLoading.set(false);
-
-    expect(service.loading()).toBe(false);
+    expect<unknown>(data?.networthOverTime).toBe(networth.value());
+    expect<unknown>(data?.accountBalancesByType).toBe(balancesByType.value());
+    expect<unknown>(data?.spendingOverTime).toBe(spending.value());
+    expect<unknown>(data?.cashflow).toBe(cashflow.value());
+    expect<unknown>(data?.recentTransactions).toBe(recentTransactions.value());
   });
 
-  it('should stop loading when institutions error and the page data is ready', () => {
-    balanceSummaryHasValue.set(true);
-    transactionsHasValue.set(true);
-    spendingHasValue.set(true);
-    institutionsError.set(new Error('no institutions'));
+  it('should have no data while page-level state is still loading', () => {
+    settleAll();
+    pageLoading.set(true);
 
-    expect(service.loading()).toBe(false);
+    expect(service.data()).toBeUndefined();
+
+    pageLoading.set(false);
+
+    expect(service.data()).toBeDefined();
   });
 
-  it('should surface institutions fetch errors', () => {
-    expect(service.error()).toBeFalsy();
+  it('should keep data while a new networth range loads', () => {
+    settleAll();
+    const before = service.data();
 
-    institutionsError.set(new Error('no institutions'));
+    expect(before).toBeDefined();
+    expect(service.networthRefreshing()).toBe(false);
 
-    expect(service.error()).toBeTruthy();
+    networth.loading.set(true);
+
+    expect(service.data()).toEqual(before);
+    expect(service.networthRefreshing()).toBe(true);
+
+    const next = { points: [{ date: '2026-01-01', value: 1 }] };
+    networth.value.set(next);
+    networth.loading.set(false);
+
+    expect<unknown>(service.data()?.networthOverTime).toBe(next);
+    expect(service.networthRefreshing()).toBe(false);
   });
 
-  it('should map net worth and account type balances from the balance summary', () => {
-    const breakdown = {
-      balance: 100500,
-      accountTypeBreakdowns: {
-        CHK: { balance: 40000, percentageOfTotalBalance: 40, accounts: [] },
-        SAV: { balance: 35000, percentageOfTotalBalance: 35, accounts: [] },
-        INV: { balance: 25500, percentageOfTotalBalance: 25, accounts: [] },
-      },
-    };
-    balanceSummaryValue.set({
-      currentPeriodBreakdown: breakdown,
-      previousPeriodBreakdown: {
-        balance: 90000,
-        accountTypeBreakdowns: {
-          CHK: { balance: 38000, percentageOfTotalBalance: 42, accounts: [] },
-          SAV: { balance: 32000, percentageOfTotalBalance: 35, accounts: [] },
-          INV: { balance: 20000, percentageOfTotalBalance: 23, accounts: [] },
-        },
-      },
-    });
-    balanceSummaryHasValue.set(true);
+  it('should have no data while networth loads for the first time', () => {
+    balancesByType.value.set({ balances: [] });
+    spending.value.set({ periods: [] });
+    cashflow.value.set({ months: [] });
+    recentTransactions.value.set({ items: [] });
 
-    expect(service.data().currentPeriodTotalBalance).toBe(100500);
-    expect(service.data().currentPeriodCheckingBalance).toBe(40000);
-    expect(service.data().currentPeriodSavingsBalance).toBe(35000);
-    expect(service.data().currentPeriodInvestmentsBalance).toBe(25500);
-    expect(service.data().previousPeriodBalance).toBe(90000);
-    expect(service.data().previousPeriodCheckingBalance).toBe(38000);
-    expect(service.data().previousPeriodSavingsBalance).toBe(32000);
-    expect(service.data().previousPeriodInvestmentsBalance).toBe(20000);
-    expect(service.data().currentPeriodBreakdown).toEqual(breakdown);
+    expect(service.data()).toBeUndefined();
+    expect(service.networthRefreshing()).toBe(true);
   });
 
-  it('should fall back to zero balances and an empty breakdown when the balance summary is missing', () => {
-    expect(service.data().currentPeriodTotalBalance).toBe(0);
-    expect(service.data().currentPeriodCheckingBalance).toBe(0);
-    expect(service.data().currentPeriodSavingsBalance).toBe(0);
-    expect(service.data().currentPeriodInvestmentsBalance).toBe(0);
-    expect(service.data().previousPeriodBalance).toBe(0);
-    expect(service.data().previousPeriodCheckingBalance).toBe(0);
-    expect(service.data().previousPeriodSavingsBalance).toBe(0);
-    expect(service.data().previousPeriodInvestmentsBalance).toBe(0);
-    expect(service.data().currentPeriodBreakdown).toEqual({
-      balance: 0,
-      accountTypeBreakdowns: {},
-    });
+  it('should surface a resource error without reading the failed value', () => {
+    settleAll();
+    spending.error.set(new Error('boom'));
+
+    expect(service.error()?.message).toBe('boom');
+    expect(() => service.data()).not.toThrow();
+    expect(service.data()).toBeUndefined();
   });
 
-  it('should map recent transactions from the transactions list result', () => {
-    const transactions = [
-      {
-        id: '1',
-        transactionTypeName: 'Debit',
-        transactionCategoryName: 'Food',
-        accountName: 'Checking',
-        date: '2026-08-01',
-        amount: -1234,
-        description: 'Groceries',
-      },
-    ];
-    transactionsValue.set({
-      items: transactions,
-      page: 1,
-      pageSize: 5,
-      pageCount: 1,
-      totalCount: 1,
-    });
-    transactionsHasValue.set(true);
+  it('should surface a page-level error first', () => {
+    cashflow.error.set(new Error('cashflow failed'));
+    pageError.set(new Error('no institutions'));
 
-    expect(service.data().recentTransactions).toEqual(transactions);
+    expect(service.error()?.message).toBe('no institutions');
   });
 
-  it('should expose the spending over time data', () => {
-    const spending = {
-      currentMonthActivity: [{ x: 1, y: 100 }],
-      previousMonthActivity: [{ x: 1, y: 90 }],
-      totalMonthlySpend: 100,
-      monthlySpendDifference: 10,
-    };
-    spendingValue.set(spending);
-    spendingHasValue.set(true);
-
-    expect(service.data().spendingOverTime).toEqual(spending);
-  });
-
-  it('should expose default spending and transactions when those resources are missing', () => {
-    expect(service.data().spendingOverTime).toEqual({
-      currentMonthActivity: [],
-      previousMonthActivity: [],
-      totalMonthlySpend: 0,
-      monthlySpendDifference: 0,
-    });
-    expect(service.data().recentTransactions).toEqual([]);
-  });
-
-  it('should reload every resource', () => {
+  it('should reload page-level state and every resource', () => {
     service.refetchAll();
 
-    expect(refetchCounts).toEqual({
-      balance: 1,
-      transactions: 1,
-      spending: 1,
-      institutions: 1,
-    });
+    expect(pageRefetches).toBe(1);
+    expect(networth.reloads()).toBe(1);
+    expect(balancesByType.reloads()).toBe(1);
+    expect(spending.reloads()).toBe(1);
+    expect(cashflow.reloads()).toBe(1);
+    expect(recentTransactions.reloads()).toBe(1);
   });
 });

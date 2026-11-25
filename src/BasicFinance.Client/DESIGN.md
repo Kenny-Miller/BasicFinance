@@ -12,7 +12,7 @@ The visual language for `BasicFinance.Client`. Read this before building or rest
    - gain/loss (`positive`, `negative`);
    - warnings (`warning`);
    - institution avatars.
-3. **Light numbers, quiet labels.** Figures are large and light (300 weight). Labels are small, uppercase and widely spaced. Weight is saved for the active nav item and selected options.
+3. **Light numbers, quiet labels.** Figures are large and light (300 weight). Labels are small and uppercase. Heavier weights are used sparingly.
 4. **Always compare to last period.** Each figure gets a delta pill plus last period's value. Charts draw last period dashed.
 5. **Show the shape while loading.** Use Skeleton on first load and Refreshing during a sync. Never put a spinner in place of content.
 
@@ -183,7 +183,7 @@ The Tailwind and spartan preset imports sit above this block. Dark mode stays a 
 | `foreground`            | Text, numbers, headings                                              | —                                                   |
 | `nav-foreground`        | Inactive nav labels, row icons                                       | Body copy                                           |
 | `muted-foreground`      | Section labels, captions, comparisons, axis text, inactive nav icons | Nav labels                                          |
-| `muted`                 | Row hover/selected, empty bar tracks                                 | Section backgrounds                                 |
+| `muted`                 | Empty bar tracks, flat delta pill                                    | Section backgrounds                                 |
 | `border`                | Every hairline                                                       | Thick (>1px) rules                                  |
 | `ink`                   | App mark, primary button, toggles/checkboxes on, count badges, toast | Text colour                                         |
 | `positive` / `negative` | Delta pills, income amounts, debt balances                           | Ordinary spending amounts (those stay `foreground`) |
@@ -196,21 +196,20 @@ All text tokens reach at least 4.5:1 on `sheet` in both themes. Chart colours ar
 
 Hanken Grotesk, tabular figures everywhere.
 
-| Style         | Tailwind                                                                      | Use                                 |
-| ------------- | ----------------------------------------------------------------------------- | ----------------------------------- |
-| hero          | `text-[52px] leading-[1.05] font-light tracking-[-0.04em]`                    | One headline number per page        |
-| page-title    | `text-[28px] leading-8 font-medium tracking-[-0.03em]`                        | Sheet header, one noun              |
-| metric        | `text-[30px] leading-[38px] font-light tracking-[-0.03em]`                    | Stat tiles, section figures         |
-| body          | `text-sm`                                                                     | Default                             |
-| body-strong   | `text-sm font-medium`                                                         | Row names, amounts, buttons         |
-| nav-active    | `text-sm font-semibold`                                                       | Active nav item, selected option    |
-| small         | `text-[13px] leading-[18px]`                                                  | Sync status, chips, segments, links |
-| caption       | `text-xs text-muted-foreground`                                               | Comparisons, row meta               |
-| section-label | `text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground` | Section and group labels            |
-| day-label     | `text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground` | Day dividers                        |
-| axis          | `text-[10px] tracking-[0.2em] text-muted-foreground`                          | Month labels under the horizon      |
+Use only Tailwind's default type scale (`text-xs` … `text-5xl`) with its built-in line heights. No arbitrary sizes (`text-[13px]`), no custom `leading-*` and no custom `tracking-*`.
 
-For now apply these with standard Tailwind utilities inline (e.g. `text-sm`, `text-xs font-semibold uppercase tracking-widest`); the `@utility` wrappers and the exact off-scale values (`text-[28px]`, `text-[13px]`, `text-[11px]`) are deferred to FE-40 (G3 style pass).
+| Style         | Tailwind                                                | Use                                               |
+| ------------- | ------------------------------------------------------- | ------------------------------------------------- |
+| hero          | `text-5xl font-light`                                   | One headline number per page                      |
+| page-title    | `text-2xl font-medium`                                  | Sheet header, one noun                            |
+| metric        | `text-3xl font-light`                                   | Stat tiles, section figures                       |
+| body          | `text-sm`                                               | Default; also sync status, chips, segments, links |
+| body-strong   | `text-sm font-medium`                                   | Row names, amounts, buttons                       |
+| caption       | `text-xs text-muted-foreground`                         | Comparisons, row meta                             |
+| section-label | `text-xs font-semibold uppercase text-muted-foreground` | Section and group labels, day dividers            |
+| axis          | `text-xs text-muted-foreground`                         | Month labels under the horizon                    |
+
+Apply these inline with the utilities above. Wrapping them in `@utility` classes is deferred to FE-40 (G3 style pass).
 
 ### 2.4 Space, radius, elevation
 
@@ -266,13 +265,14 @@ For now apply these with standard Tailwind utilities inline (e.g. `text-sm`, `te
 
 Where a component already has a home in the app, its path is in brackets.
 
+**Interaction states come from spartan-ng.** Hover, focus, pressed, active, selected and disabled styling is whatever the `libs/ui` helm components already provide (they read the tokens in §2.1). Don't add classes for these states yet; a custom state pass comes later.
+
 ### Sidebar (`libs/ui/sidebar`, `app.html`)
 
-- **Brand:** a 28px round `bg-ink` mark with the Lucide `chart-line` icon, then "Basic Finance" (15/600).
+- **Brand:** a 28px round `bg-ink` mark with the Lucide `chart-line` icon, then "Basic Finance" (`text-base font-semibold`).
 - **Nav item:**
-  - `h-[34px] rounded-full px-2.5 gap-2.5`, icon 16px.
-  - **Inactive:** label `text-nav-foreground font-normal`, icon `text-muted-foreground`.
-  - **Active** (`routerLinkActive`): `bg-sheet ring-1 ring-sheet-border font-semibold text-foreground` with the icon in `text-foreground`, plus `aria-current="page"`.
+  - the helm sidebar menu button, icon 16px.
+  - **Active:** drive the helm button's active state from `routerLinkActive` and set `aria-current="page"`. Its inactive, hover and active colours come from the helm sidebar styles via the `--sidebar-*` tokens; add no extra classes.
 - **Routes and icons:** Home `house`, Transactions `receipt-text`, Spending `chart-pie`, Recurring `repeat`, Budgets `target`.
 - **Institutions group:**
   - an "INSTITUTIONS" section-label;
@@ -308,33 +308,34 @@ Borderless block in the hairline grid. Head: a section-label on the left, with a
 
 ### SyncStatus
 
-- **Synced:** a 6px `bg-positive` dot with a `ring-[3px] ring-positive-tint` halo, then "Synced 12 min ago" (13px, `foreground`).
+- **Synced:** a 6px `bg-positive` dot with a `ring-[3px] ring-positive-tint` halo, then "Synced 12 min ago" (`text-sm`, `foreground`).
 - **Syncing:** the dot becomes a 12px spinning ring, and the text reads "Syncing…".
 - **Attention:** a `bg-warning` dot, and the text names the problem.
 
 ### Button (`libs/ui/button`)
 
-| Variant           | Classes                                                                                 |
-| ----------------- | --------------------------------------------------------------------------------------- |
-| default (primary) | `rounded-full bg-ink text-ink-foreground` — Sync now, Add institution. One per surface. |
-| outline           | `rounded-full border bg-sheet hover:bg-muted` — Export, Sign out                        |
-| ghost             | `rounded-full hover:bg-muted`                                                           |
-| destructive       | `rounded-full text-negative hover:bg-negative-tint`                                     |
-| icon              | 30px, no chrome, `text-muted-foreground hover:text-foreground`                          |
-| link              | `text-[13px] font-medium hover:underline underline-offset-3`, chevron in muted          |
+Use the helm variants as they are; their hover, focus and disabled styles come from spartan-ng.
 
-- **Sizes:** default 34px; `sm` 28px at 13px.
+| Variant           | Use                                         |
+| ----------------- | ------------------------------------------- |
+| default (primary) | Sync now, Add institution. One per surface. |
+| outline           | Export, Sign out                            |
+| ghost             | Low-emphasis actions                        |
+| destructive       | Delete, disconnect                          |
+| icon (size)       | Icon-only actions                           |
+| link              | "View all ›" and other inline links         |
+
+- **Sizes:** the helm `default` and `sm` sizes.
 - **No shadows.**
-- **Focus:** `focus-visible:outline-2 outline-offset-2 outline-ring`.
 
 ### SegmentedControl & TimePeriodSelector (`shared/ui/time-period-selector`)
 
 - **Segments:**
-  - plain text, 13/500, `text-muted-foreground`;
-  - the selected one is `text-foreground font-semibold underline decoration-2 underline-offset-[5px]`.
+  - plain text, `text-sm font-medium text-muted-foreground`;
+  - no custom selected styling for now; use the helm component's own selected state.
   - Used for 1M · 3M · 6M · 1Y · All, and All · Over budget · On track.
 - **Stepper:**
-  - a `rounded-full border` shell holding ‹ "October 2026" (13/600, min-w-[120px]) ›;
+  - a `rounded-full border` shell holding ‹ "October 2026" (`text-sm font-semibold`, min-w-[120px]) ›;
   - next is disabled at the current period.
 
 ### FilterChip (transactions toolbar)
@@ -349,7 +350,7 @@ Borderless block in the hairline grid. Head: a section-label on the left, with a
 
 ### TransactionItem (`shared/ui/transactions/transaction-item`)
 
-- **Day divider:** day-label plus the day's net, with a `border-t` rule above and no fill.
+- **Day divider:** section-label plus the day's net, with a `border-t` rule above and no fill.
 - **Row layout:**
   - grid `grid-cols-[24px_1fr_auto_auto] gap-3 px-10 py-2.5`, with `border-t` between rows;
   - icon in `text-nav-foreground`, no tile;
@@ -365,9 +366,7 @@ Borderless block in the hairline grid. Head: a section-label on the left, with a
   | Income (`+$2,706.00`) | `positive`         |
   | Transfer              | `muted-foreground` |
 
-- **States:**
-  - hover: `bg-muted/60`;
-  - selected (detail sheet open): `bg-muted shadow-[inset_2px_0_0_var(--foreground)]`.
+- **States:** no hover or selected styling for now.
 
 ### CategoryBreakdown (`features/spending/.../category-breakdown-list`)
 
@@ -383,26 +382,28 @@ Borderless block in the hairline grid. Head: a section-label on the left, with a
 - **Shape and size:** round, 32px (40px `lg`).
 - **Content:**
   - the Teller logo if one exists;
-  - otherwise initials (11/700) on the institution's brand colour pair;
+  - otherwise initials (`text-xs font-bold`) on the institution's brand colour pair;
   - fallback: `bg-ink text-ink-foreground`.
 - **This is the only brand colour in the chrome.**
 
 ### Paginator (`shared/ui/paginator`)
 
-- **Container:** `border-t px-10 py-3.5 text-[13px] text-muted-foreground`.
+- **Container:** `border-t px-10 py-3.5 text-sm text-muted-foreground`.
 - **Left side:** "Showing 1–25 of 142".
-- **Pages:** 30px round ghost buttons. The current page uses the segment underline style.
+- **Pages:** 30px round ghost buttons. The current page uses the helm component's own state.
 
 ### Popover / select / dialog
 
-- **Popover and select:** `bg-sheet border rounded-xl shadow-popover p-2`. Options are `rounded-md hover:bg-muted`.
+- **Popover and select:** `bg-sheet border rounded-xl shadow-popover p-2`. Options use the helm option styles as they are.
 - **Dialogs and sheets:** use the same surfaces.
 
 ---
 
-## 5. Charts (ECharts)
+## 5. Charts
 
-ECharts takes colour values, not `var(--…)` references. Don't copy the hex values into TypeScript; resolve them from the CSS variables at runtime so `styles.css` stays the only source, e.g. in `core/theme/chart-palette.ts`:
+New charts use `@spartan-ng/helm/chart` (TanStack Charts, SVG) from `libs/ui/chart`. Marks, gradients and the theme take `var(--…)` references directly: `--chart-1…5` in `styles.css` alias the chart tokens (`--chart-1` = `chart-current`, `--chart-2` = `chart-previous`, `--chart-3` = `chart-spend`), so dark mode needs no JavaScript. Use `HLM_CHART_THEME`, `hlmChartTooltip`, a unique `idPrefix` per chart, and `d3-scale`'s `scaleUtc` for date axes.
+
+**ECharts is deprecated.** It only backs SpendActivityChart and DailySpendChart until they move to the spartan chart (FE-41). The rest of this paragraph applies to those two charts only: ECharts takes colour values, not `var(--…)` references. Don't copy the hex values into TypeScript; resolve them from the CSS variables at runtime so `styles.css` stays the only source, e.g. in `core/theme/chart-palette.ts`:
 
 ```ts
 export function chartPalette() {
@@ -427,14 +428,15 @@ Common rules:
 - The only baseline is a 1px `horizon` line.
 - This period: a 1.75px solid `chart-current` line.
 - Last period: a 1.5px `chart-previous` line, dashed `[4, 4]`.
-- Axis labels are 10–11px in `muted-foreground`; month labels use 0.2em letter-spacing.
+- Axis labels use the `axis` style (`text-xs`, `muted-foreground`), with no extra letter-spacing.
 - Values appear in tooltips (`sheet` background, `border`, `shadow-popover`), not on the axis.
 
-**NetWorthLine (Home):**
+**NetWorthLine (Home, `features/home/components/net-worth-tile`, spartan chart):**
 
-- Header: a hero number with a DeltaPill, plus range segments.
-- A 110px fine line ending in a 3px dot.
-- Months every other label under the horizon. No grey axis band.
+- Header: a section-label and range segments (1M · 3M · 6M · 1Y · All), then a hero number with a DeltaPill.
+- A 1.75px `chart-1` line over a gradient area fill (`chart-1` fading from ~22% to 0), ending in a dot ringed with `background`.
+- The fill runs to the bottom of the plot, not to $0. No y-axis.
+- Uppercase month labels under the plot, thinned to fit. No grey axis band.
 - Keep it inline (span 8). It is not a full-width hero.
 
 **SpendActivityChart (Home):**
@@ -453,7 +455,7 @@ Common rules:
 **Donut (Spending):**
 
 - The top five categories plus Other, using `category-*`.
-- Stroke 14px, total in the centre at 22/300.
+- Stroke 14px, total in the centre at `text-2xl font-light`.
 
 ---
 
@@ -497,7 +499,7 @@ Lucide via `@ng-icons/lucide`:
 
 - 16px, stroke 1.75, `currentColor`;
 - no icon tiles or backgrounds, except the app mark and avatars;
-- inactive nav icons use `muted-foreground`, active ones `foreground`.
+- nav icons take their colour from the helm sidebar's own states.
 
 ---
 

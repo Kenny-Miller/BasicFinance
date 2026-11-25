@@ -13,17 +13,17 @@ import type { LookbackRange } from '../api/generated/types.gen';
 
 export type {
   AccountBalance,
-  AccountTypeBalance,
-  CumulativeSpend,
   GetAccountBalancesByAccountResponse as AccountBalancesByAccount,
   GetAccountBalancesByTypeResponse as AccountBalancesByType,
+  AccountTypeBalance,
   GetCashflowOverTimeResponse as CashflowOverTime,
-  GetNetworthResponse as Networth,
-  GetSpendingOverTimeResponse as SpendingOverTime,
+  CumulativeSpend,
   InsightPage,
   LookbackRange,
   MonthlyCashflow,
+  GetNetworthResponse as Networth,
   NetworthOverTime,
+  GetSpendingOverTimeResponse as SpendingOverTime,
 } from '../api/generated/types.gen';
 
 export interface InsightFilters {
@@ -50,7 +50,7 @@ export class InsightClient {
   private readonly httpClient = inject(HttpClient);
 
   networthResource(
-    rangeSignal: Signal<LookbackRange>,
+    rangeSignal: Signal<LookbackRange> = signal('OneYear'),
     filtersSignal: Signal<InsightFilters> = signal({}),
   ) {
     return resource({
@@ -67,7 +67,7 @@ export class InsightClient {
   }
 
   cashflowOverTimeResource(
-    rangeSignal: Signal<LookbackRange>,
+    rangeSignal: Signal<LookbackRange> = signal('OneYear'),
     filtersSignal: Signal<InsightFilters> = signal({}),
   ) {
     return resource({
@@ -84,7 +84,7 @@ export class InsightClient {
   }
 
   spendingOverTimeResource(
-    timePeriodSignal: Signal<TimePeriod>,
+    timePeriodSignal: Signal<TimePeriod> = signal('Monthly'),
     filtersSignal: Signal<InsightFilters> = signal({}),
   ) {
     return resource({
@@ -101,7 +101,7 @@ export class InsightClient {
   }
 
   accountBalancesByAccountResource(
-    timePeriodSignal: Signal<TimePeriod>,
+    timePeriodSignal: Signal<TimePeriod> = signal('Monthly'),
     filtersSignal: Signal<InsightFilters> = signal({}),
   ) {
     return resource({
@@ -118,7 +118,7 @@ export class InsightClient {
   }
 
   accountBalancesByTypeResource(
-    timePeriodSignal: Signal<TimePeriod>,
+    timePeriodSignal: Signal<TimePeriod> = signal('Monthly'),
     filtersSignal: Signal<InsightFilters> = signal({}),
   ) {
     return resource({

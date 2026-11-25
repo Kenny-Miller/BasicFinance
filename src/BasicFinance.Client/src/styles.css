@@ -49,6 +49,13 @@
   --category-7: #5a9aa6;
   --category-8: #9a9a96;
 
+  /* spartan chart palette (@spartan-ng/helm/chart); aliases, so dark mode follows the tokens above */
+  --chart-1: var(--chart-current);
+  --chart-2: var(--chart-previous);
+  --chart-3: var(--chart-spend);
+  --chart-4: var(--category-3);
+  --chart-5: var(--category-5);
+
   /* spartan / shadcn slots */
   --background: var(--sheet);
   --foreground: #1b1b1b;
@@ -160,5 +167,16 @@
     @apply bg-frame text-foreground antialiased;
 
     font-feature-settings: 'tnum';
+  }
+}
+
+/* @spartan-ng/helm/chart surface and tooltip (from spartan's vega style; not in the brain preset) */
+@layer components {
+  .spartan-chart {
+    @apply block w-full text-xs;
+  }
+
+  .spartan-chart-tooltip {
+    @apply [--ts-chart-tooltip-background:var(--popover)] [--ts-chart-tooltip-border-radius:var(--radius)] [--ts-chart-tooltip-border:1px_solid_var(--border)] [--ts-chart-tooltip-color:var(--popover-foreground)] [--ts-chart-tooltip-font:500_var(--text-xs)/var(--text-xs--line-height)_var(--font-sans)] [--ts-chart-tooltip-padding:--spacing(1.5)_--spacing(2.5)] [--ts-chart-tooltip-shadow:var(--shadow-popover)];
   }
 }

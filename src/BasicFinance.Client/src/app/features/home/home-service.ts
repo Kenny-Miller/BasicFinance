@@ -1,105 +1,113 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 
-import { AccountClient, TotalBalanceBreakdown } from '../../core/data-access/account-client';
-import { InsightClient } from '../../core/data-access/insight-client';
-import { SpendingClient, SpendingOverTimeSummary } from '../../core/data-access/spending-client';
-import { Transaction, TransactionClient } from '../../core/data-access/transaction-client';
+import {
+  InsightClient,
+  InsightFilters,
+  LookbackRange,
+} from '../../core/data-access/insight-client';
+import { TransactionClient } from '../../core/data-access/transaction-client';
+import { withPreviousValue } from '../../core/data-access/with-previous-value';
 import { PageService } from '../../core/page/page.service';
-import { ACCOUNT_TYPE_CODES } from '../../shared/data/account-type-codes';
 import { DEFAULT_TIME_PERIOD, TimePeriod } from '../../shared/data/time-period';
-
-export interface HomeData {
-  currentPeriodTotalBalance: number;
-  currentPeriodCheckingBalance: number;
-  currentPeriodSavingsBalance: number;
-  currentPeriodInvestmentsBalance: number;
-  previousPeriodBalance: number;
-  previousPeriodCheckingBalance: number;
-  previousPeriodSavingsBalance: number;
-  previousPeriodInvestmentsBalance: number;
-  currentPeriodBreakdown: TotalBalanceBreakdown;
-  spendingOverTime: SpendingOverTimeSummary;
-  recentTransactions: Transaction[];
-}
-
-const EMPTY_BREAKDOWN: TotalBalanceBreakdown = { balance: 0, accountTypeBreakdowns: {} };
-
-const EMPTY_SPENDING_OVER_TIME: SpendingOverTimeSummary = {
-  currentMonthActivity: [],
-  previousMonthActivity: [],
-  totalMonthlySpend: 0,
-  monthlySpendDifference: 0,
-};
 
 @Injectable({
   providedIn: 'root',
 })
 export class HomeService {
+  readonly networthLookbackRange = signal<LookbackRange>('OneYear');
+  readonly cashflowFilter = signal<InsightFilters>({});
+
   private readonly insightClient = inject(InsightClient);
-  private readonly accountClient = inject(AccountClient);
-  private readonly transactionClient = inject(TransactionClient);
-  private readonly spendingClient = inject(SpendingClient);
+  private readonly transactionsClient = inject(TransactionClient);
   private readonly pageService = inject(PageService);
 
   private readonly timePeriod = signal<TimePeriod>(DEFAULT_TIME_PERIOD);
-
-  private readonly balanceSummaryResource = this.accountClient.balanceSummaryResource(
+  // The raw resource is kept for reload(); everything else reads the wrapped one so a range change
+  // keeps the current chart instead of dropping `data` back to `undefined`.
+  private readonly networthOverTimeSource = this.insightClient.networthResource(
+    this.networthLookbackRange,
+  );
+  private readonly networthOverTimeResource = withPreviousValue(this.networthOverTimeSource);
+  private readonly accountBalancesByTypeResource = this.insightClient.accountBalancesByTypeResource(
     this.timePeriod,
   );
-  private readonly transactionsResource = this.transactionClient.listTransactions(
+  private readonly spendingOverTimeResource = this.insightClient.spendingOverTimeResource(
+    signal('Monthly'),
+  );
+  private readonly cashflowResource = this.insightClient.cashflowOverTimeResource(
+    signal('SixMonths'),
+    this.cashflowFilter,
+  );
+  private readonly recentTransactionsResource = this.transactionsClient.listTransactions(
     signal(1),
     signal(5),
-    signal('Date'),
-    signal('desc'),
+    signal(''),
+    signal(''),
     signal({}),
   );
 
-  private readonly spendingOverTimeResource = this.spendingClient.spendingOverTimeSummaryResource();
-
-  readonly loading = computed(
-    () =>
-      this.pageService.loading() ||
-      (!this.balanceSummaryResource.hasValue() &&
-        !this.spendingOverTimeResource.hasValue() &&
-        !this.transactionsResource.hasValue()),
-  );
-
+  /** The first error from page-level state or any home page resource, or `undefined` if none. */
   readonly error = computed(
     () =>
-      this.pageService.error() ||
-      this.balanceSummaryResource.error() ||
-      this.spendingOverTimeResource.error() ||
-      this.transactionsResource.error(),
+      this.pageService.error() ??
+      this.networthOverTimeResource.error() ??
+      this.accountBalancesByTypeResource.error() ??
+      this.spendingOverTimeResource.error() ??
+      this.cashflowResource.error() ??
+      this.recentTransactionsResource.error(),
   );
 
-  readonly data = computed<HomeData>(() => {
-    const balanceSummary = this.balanceSummaryResource.value();
-    const current = balanceSummary?.currentPeriodBreakdown;
-    const previous = balanceSummary?.previousPeriodBreakdown;
+  /**
+   * Whether the net worth series is loading a new lookback range. `data` keeps the previous series
+   * until the new one arrives.
+   */
+  readonly networthRefreshing = computed(() => this.networthOverTimeResource.isLoading());
+
+  /**
+   * The home page data, or `undefined` while page-level state or any home page resource is still
+   * loading or has failed. Check `error` first to tell the two apart. Changing
+   * `networthLookbackRange` after the first load does not clear it; see `networthRefreshing`.
+   */
+  readonly data = computed(() => {
+    const networthOverTime = this.networthOverTimeResource;
+    const accountBalancesByType = this.accountBalancesByTypeResource;
+    const spendingOverTime = this.spendingOverTimeResource;
+    const cashflow = this.cashflowResource;
+    const recentTransactions = this.recentTransactionsResource;
+
+    // hasValue() is false for a failed resource, so value() (which throws in the error state)
+    // is only read once every resource has loaded. The wrapped networth resource only keeps a
+    // value it was read with, so it is read before the page-level short-circuit.
+    if (
+      !networthOverTime.hasValue() ||
+      this.pageService.loading() ||
+      !accountBalancesByType.hasValue() ||
+      !spendingOverTime.hasValue() ||
+      !cashflow.hasValue() ||
+      !recentTransactions.hasValue()
+    ) {
+      return undefined;
+    }
 
     return {
-      currentPeriodTotalBalance: current?.balance ?? 0,
-      currentPeriodCheckingBalance: this.typeBalance(current, ACCOUNT_TYPE_CODES.CHECKING),
-      currentPeriodSavingsBalance: this.typeBalance(current, ACCOUNT_TYPE_CODES.SAVINGS),
-      currentPeriodInvestmentsBalance: this.typeBalance(current, ACCOUNT_TYPE_CODES.INVESTMENTS),
-      previousPeriodBalance: previous?.balance ?? 0,
-      previousPeriodCheckingBalance: this.typeBalance(previous, ACCOUNT_TYPE_CODES.CHECKING),
-      previousPeriodSavingsBalance: this.typeBalance(previous, ACCOUNT_TYPE_CODES.SAVINGS),
-      previousPeriodInvestmentsBalance: this.typeBalance(previous, ACCOUNT_TYPE_CODES.INVESTMENTS),
-      currentPeriodBreakdown: current ?? EMPTY_BREAKDOWN,
-      spendingOverTime: this.spendingOverTimeResource.value() ?? EMPTY_SPENDING_OVER_TIME,
-      recentTransactions: this.transactionsResource.value()?.items ?? [],
+      networthOverTime: networthOverTime.value(),
+      accountBalancesByType: accountBalancesByType.value(),
+      spendingOverTime: spendingOverTime.value(),
+      cashflow: cashflow.value(),
+      recentTransactions: recentTransactions.value(),
     };
   });
 
+  /**
+   * Refetches page-level state and every home page resource. `data` keeps its current value
+   * until the new values arrive.
+   */
   refetchAll(): void {
     this.pageService.refetchAll();
-    this.balanceSummaryResource.reload();
-    this.transactionsResource.reload();
+    this.networthOverTimeSource.reload();
+    this.accountBalancesByTypeResource.reload();
     this.spendingOverTimeResource.reload();
-  }
-
-  private typeBalance(breakdown: TotalBalanceBreakdown | undefined, typeCode: string): number {
-    return breakdown?.accountTypeBreakdowns[typeCode]?.balance ?? 0;
+    this.cashflowResource.reload();
+    this.recentTransactionsResource.reload();
   }
 }

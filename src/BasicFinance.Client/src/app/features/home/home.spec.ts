@@ -1,10 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { provideOAuthClient } from 'angular-oauth2-oidc';
 
 import { AccountTypeClient } from '../../core/data-access/account-type-client';
+import { LookbackRange } from '../../core/data-access/insight-client';
 import { InstitutionClient } from '../../core/data-access/institution-client';
 import { TransactionCategoryClient } from '../../core/data-access/transaction-category-client';
 import { TransactionTypeClient } from '../../core/data-access/transaction-type-client';
@@ -76,29 +78,26 @@ describe('Home', () => {
         {
           provide: HomeService,
           useValue: {
-            loading: () => false,
-            error: () => false,
+            error: () => undefined,
             data: () => ({
-              currentPeriodTotalBalance: 100500,
-              currentPeriodCheckingBalance: 40000,
-              currentPeriodSavingsBalance: 35000,
-              currentPeriodInvestmentsBalance: 25500,
-              previousPeriodBalance: 90000,
-              previousPeriodCheckingBalance: 38000,
-              previousPeriodSavingsBalance: 32000,
-              previousPeriodInvestmentsBalance: 20000,
-              currentPeriodBreakdown: {
-                balance: 100500,
-                accountTypeBreakdowns: {},
+              networthOverTime: {
+                networthTimeline: [
+                  { date: '2026-10-01', networth: 36000 },
+                  { date: '2026-10-31', networth: 37053.63 },
+                ],
+                totalNetworth: 37053.63,
+                networthChange: 1053.63,
+                networthChangePercentage: 2.93,
+                page: {
+                  windowStart: '2026-10-01',
+                  windowEnd: '2026-10-31',
+                  previousAsOf: null,
+                  nextAsOf: null,
+                },
               },
-              spendingOverTime: {
-                currentMonthActivity: [],
-                previousMonthActivity: [],
-                totalMonthlySpend: 0,
-                monthlySpendDifference: 0,
-              },
-              recentTransactions: [],
             }),
+            networthLookbackRange: signal<LookbackRange>('OneYear'),
+            networthRefreshing: () => false,
             refetchAll: () => ({}),
           },
         },
