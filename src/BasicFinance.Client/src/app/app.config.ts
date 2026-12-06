@@ -12,7 +12,6 @@ import { BarChart, LineChart } from 'echarts/charts';
 import { GraphicComponent, GridComponent, TooltipComponent } from 'echarts/components';
 import * as echarts from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
-import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import { provideEchartsCore } from 'ngx-echarts';
 
 import { routes } from './app.routes';
@@ -20,6 +19,10 @@ import { initializeOAuthFn } from './core/auth/auth.initializer';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { ENVIRONMENT_CONFIG, EnvironmentConfig } from './environment-config';
 
+/**
+ * @deprecated ECharts only backs `daily-spend-chart` until it moves to `@spartan-ng/helm/chart`
+ * (FE-41). New charts use the spartan chart.
+ */
 echarts.use([
   BarChart,
   GraphicComponent,
@@ -37,7 +40,6 @@ export const createAppConfig = (config: EnvironmentConfig): ApplicationConfig =>
       provideHttpClient(withInterceptors([authInterceptor])),
       provideOAuthClient(),
       provideAppInitializer(initializeOAuthFn),
-      provideCharts(withDefaultRegisterables()),
       provideEchartsCore({ echarts }),
       provideHlmSidebarConfig({ sidebarWidth: '15.75rem' }),
       { provide: ENVIRONMENT_CONFIG, useValue: config },

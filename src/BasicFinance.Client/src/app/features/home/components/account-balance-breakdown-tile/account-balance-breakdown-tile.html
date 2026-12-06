@@ -1,0 +1,52 @@
+<section class="flex flex-col gap-4 p-6" aria-labelledby="balances-label">
+  <h2 id="balances-label" class="text-sm font-semibold text-muted-foreground uppercase">
+    Balances
+  </h2>
+  <div class="flex justify-between">
+    <div class="text-muted-foreground">You have</div>
+    <div class="text-muted-foreground">{{ data().totalPositiveBalance | currency }}</div>
+  </div>
+  <div class="flex justify-between">
+    <div>You owe</div>
+    <div [class.text-negative]="data().totalNegativeBalance < 0">
+      {{ data().totalNegativeBalance | currency }}
+    </div>
+  </div>
+
+  @if (assets().length > 0) {
+    <div
+      class="flex h-2.5 w-full overflow-hidden bg-muted"
+      aria-hidden="true"
+      data-testid="balance-bar"
+    >
+      @for (segment of assets(); track segment.code) {
+        <div
+          class="h-full"
+          [style.width.%]="segment.share * 100"
+          [style.background]="segment.colour"
+          [attr.title]="segment.name + ' ' + (segment.share | percent: '1.0-1')"
+        ></div>
+      }
+    </div>
+  }
+
+  <ul class="flex flex-col gap-2 text-sm">
+    @for (segment of legend(); track segment.code) {
+      <li
+        class="flex items-center justify-between gap-2"
+        [class.border-t]="$index > 0 && $index === assets().length"
+        [class.pt-2]="$index > 0 && $index === assets().length"
+      >
+        <span class="flex items-center gap-2">
+          <span
+            class="size-1.5 rounded-full"
+            aria-hidden="true"
+            [style.background]="segment.colour"
+          ></span>
+          {{ segment.name }}
+        </span>
+        <span [class.text-negative]="segment.balance < 0">{{ segment.balance | currency }}</span>
+      </li>
+    }
+  </ul>
+</section>

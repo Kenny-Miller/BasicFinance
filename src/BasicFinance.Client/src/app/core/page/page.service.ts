@@ -66,7 +66,7 @@ export class PageService {
         this.accountTypesResource.hasValue() &&
         this.transactionTypesResource.hasValue() &&
         this.transactionCategoriesResource.hasValue()
-      ) && this.error() === null,
+      ) && !this.error(),
   );
 
   /**

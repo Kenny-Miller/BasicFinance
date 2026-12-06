@@ -1,0 +1,37 @@
+<section class="flex flex-col gap-4 p-6" aria-labelledby="cashflow-label">
+  <div class="flex items-center justify-between gap-4">
+    <h2 id="cashflow-label" class="text-sm font-semibold text-muted-foreground uppercase">
+      Cash flow · {{ months().length }} months
+    </h2>
+    @if (months().length > 0) {
+      <app-delta-pill
+        [amount]="data().netCashflow"
+        goodWhen="up"
+        format="currency"
+        [suffix]="netLabel()"
+      />
+    }
+  </div>
+
+  @if (latest(); as latest) {
+    <div class="flex flex-wrap items-baseline gap-2">
+      <span class="text-2xl font-light">{{ latest.net | currency }}</span>
+      <span class="text-sm text-muted-foreground">net in {{ latestMonthName() }}</span>
+    </div>
+
+    <tanstack-chart hlmChart [options]="chartOptions()" />
+
+    <div class="flex items-center gap-4 text-xs text-muted-foreground">
+      <span class="flex items-center gap-1.5">
+        <span class="size-1.5 rounded-full bg-chart-current" aria-hidden="true"></span>
+        Income
+      </span>
+      <span class="flex items-center gap-1.5">
+        <span class="size-1.5 rounded-full bg-chart-spend" aria-hidden="true"></span>
+        Spending
+      </span>
+    </div>
+  } @else {
+    <p class="py-8 text-sm text-muted-foreground">No cash flow yet.</p>
+  }
+</section>

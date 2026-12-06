@@ -1,0 +1,44 @@
+<section class="flex flex-col gap-4 p-6" aria-labelledby="net-worth-label">
+  <div class="flex items-center justify-between gap-4">
+    <h2 id="net-worth-label" class="text-sm font-semibold text-muted-foreground uppercase">
+      Net worth
+    </h2>
+
+    <hlm-toggle-group
+      type="single"
+      spacing="4"
+      aria-label="Net worth range"
+      [nullable]="false"
+      [(value)]="range"
+    >
+      @for (option of rangeOptions; track option.value) {
+        <button hlmToggleGroupItem size="sm" [value]="option.value">
+          {{ option.label }}
+        </button>
+      }
+    </hlm-toggle-group>
+  </div>
+
+  <div
+    class="flex flex-col gap-4 transition-opacity"
+    [class.opacity-60]="refreshing()"
+    [attr.aria-busy]="refreshing()"
+  >
+    <div class="flex flex-wrap items-center gap-3">
+      <span class="text-4xl font-light">
+        {{ data().totalNetworth | currency }}
+      </span>
+      <app-delta-pill
+        [amount]="data().networthChange"
+        [percent]="data().networthChangePercentage"
+        goodWhen="up"
+      />
+    </div>
+
+    @if (points().length > 0) {
+      <tanstack-chart hlmChart [options]="chartOptions()" />
+    } @else {
+      <p class="py-8 text-sm text-muted-foreground">No net worth history yet.</p>
+    }
+  </div>
+</section>

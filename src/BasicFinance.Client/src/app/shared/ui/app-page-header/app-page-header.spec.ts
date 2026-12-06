@@ -34,8 +34,8 @@ describe('AppPageHeader', () => {
     await fixture.whenStable();
   });
 
-  it('should render the page title', () => {
-    expect(element().textContent).toContain('Transactions');
+  it('should render the page title as the page heading', () => {
+    expect(element().querySelector('h1')?.textContent).toContain('Transactions');
   });
 
   it('should hide the sidebar trigger on desktop', () => {

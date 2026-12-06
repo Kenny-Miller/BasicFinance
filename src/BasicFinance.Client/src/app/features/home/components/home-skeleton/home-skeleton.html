@@ -1,15 +1,29 @@
-<div class="flex flex-col gap-4">
-  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
-    <app-summary-card-skeleton />
-    <app-summary-card-skeleton />
-    <app-summary-card-skeleton />
-    <app-summary-card-skeleton />
+<!-- Mirrors the home tile grid so the layout doesn't jump when data arrives. -->
+<div class="grid grid-cols-1 gap-px border bg-border lg:grid-cols-12" aria-busy="true">
+  <div class="flex flex-col gap-4 bg-background p-6 lg:col-span-8">
+    <hlm-skeleton class="h-4 w-24" />
+    <hlm-skeleton class="h-10 w-48" />
+    <hlm-skeleton class="h-36 w-full" />
   </div>
-
-  <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
-    <app-spend-activity-chart-skeleton />
-    <app-account-net-worth-breakdown-skeleton />
+  <div class="flex flex-col gap-4 bg-background p-6 lg:col-span-4">
+    <hlm-skeleton class="h-4 w-24" />
+    <hlm-skeleton class="h-6 w-full" />
+    <hlm-skeleton class="h-6 w-full" />
+    <hlm-skeleton class="h-2.5 w-full" />
+    <hlm-skeleton class="h-24 w-full" />
   </div>
-
-  <app-recent-transactions-skeleton />
+  <div class="flex flex-col gap-4 bg-background p-6 lg:col-span-6">
+    <hlm-skeleton class="h-4 w-32" />
+    <hlm-skeleton class="h-8 w-40" />
+    <hlm-skeleton class="h-36 w-full" />
+  </div>
+  <div class="flex flex-col gap-4 bg-background p-6 lg:col-span-6">
+    <hlm-skeleton class="h-4 w-32" />
+    <hlm-skeleton class="h-8 w-40" />
+    <hlm-skeleton class="h-40 w-full" />
+  </div>
+  <div class="flex flex-col gap-4 bg-background p-6 lg:col-span-12">
+    <hlm-skeleton class="h-4 w-40" />
+    <app-transactions-list-skeleton />
+  </div>
 </div>

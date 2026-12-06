@@ -36,8 +36,8 @@ export class SpendingClient {
   spendingByPeriodResource(periodSignal: Signal<TimePeriod>, startDateSignal: Signal<Date>) {
     return resource({
       params: () => ({
-        StartDate: formatDateOnly(startDateSignal()),
-        TimePeriod: periodSignal(),
+        startDate: formatDateOnly(startDateSignal()),
+        timePeriod: periodSignal(),
       }),
       loader: async ({ params }) => {
         const response = await getApiSpendingActivityByPeriod({
