@@ -4,14 +4,10 @@
       id="recent-transactions-label"
       class="text-sm font-semibold text-muted-foreground uppercase"
     >
-      Recent Transactions
+      Recent transactions
     </h2>
-    <div>
-      <a hlmItem routerLink="Transactions">
-        <div hlmItemContent>View All</div>
-      </a>
-    </div>
+    <a hlmBtn variant="link" size="sm" routerLink="/Transactions">View all</a>
   </div>
 
-  <app-transactions-list [transactions]="transactions()"></app-transactions-list>
+  <app-transactions-list [transactions]="transactions()" />
 </section>

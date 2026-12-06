@@ -5,38 +5,31 @@
   </button>
 </app-page-header>
 
-<div class="flex flex-col">
-  @if (error()) {
-    <div class="flex flex-col items-center justify-center py-8 text-muted-foreground">
-      <p class="text-lg font-medium">Failed to load your financial overview</p>
-      <button variant="outline" hlmBtn class="mt-2" (click)="refetchAll()">Retry</button>
-    </div>
-  } @else if (data(); as homeData) {
-    <div class="grid grid-cols-12 divide-x divide-y divide-gray-300 border border-y">
-      <div class="col-span-12 lg:col-span-8">
-        <app-net-worth-tile
-          [data]="homeData.networthOverTime"
-          [(range)]="networthRange"
-          [refreshing]="networthRefreshing()"
-        />
-      </div>
-      <div class="col-span-12 lg:col-span-4">
-        <app-account-balance-breakdown-tile
-          [data]="homeData.accountBalancesByType"
-          [accountTypes]="accountTypes()"
-        ></app-account-balance-breakdown-tile>
-      </div>
-      <div class="col-span-12 lg:col-span-6">
-        <app-spending-tile [data]="homeData.spendingOverTime"></app-spending-tile>
-      </div>
-      <div class="col-span-12 lg:col-span-6">
-        <app-cashflow-tile [data]="homeData.cashflow" />
-      </div>
-      <div class="col-span-12">
-        <app-recent-transactions [transactions]="homeData.recentTransactions.items" />
-      </div>
-    </div>
-  } @else {
-    <app-home-skeleton />
-  }
-</div>
+@if (error()) {
+  <div class="flex flex-col items-center justify-center py-8 text-muted-foreground" role="alert">
+    <p class="text-lg font-medium">Failed to load your financial overview</p>
+    <button hlmBtn variant="outline" class="mt-2" (click)="retry()">Retry</button>
+  </div>
+} @else if (data(); as homeData) {
+  <div class="grid grid-cols-1 gap-px border bg-border lg:grid-cols-12">
+    <app-net-worth-tile
+      class="bg-background lg:col-span-8"
+      [data]="homeData.networthOverTime"
+      [(range)]="networthRange"
+      [refreshing]="networthRefreshing()"
+    />
+    <app-account-balance-breakdown-tile
+      class="bg-background lg:col-span-4"
+      [data]="homeData.accountBalancesByType"
+      [accountTypes]="accountTypes()"
+    />
+    <app-spending-tile class="bg-background lg:col-span-6" [data]="homeData.spendingOverTime" />
+    <app-cashflow-tile class="bg-background lg:col-span-6" [data]="homeData.cashflow" />
+    <app-recent-transactions
+      class="bg-background lg:col-span-12"
+      [transactions]="homeData.recentTransactions.items"
+    />
+  </div>
+} @else {
+  <app-home-skeleton />
+}

@@ -1,10 +1,10 @@
-import { computed, ResourceSnapshot, signal } from '@angular/core';
+import { computed, ResourceSnapshot, Signal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { InsightClient } from '../../core/data-access/insight-client';
 import { TransactionClient } from '../../core/data-access/transaction-client';
 import { PageService } from '../../core/page/page.service';
-import { HomeService } from './home-service';
+import { HomeService, RECENT_TRANSACTIONS_COUNT } from './home-service';
 
 /**
  * A stand-in for a `resource()` whose state each test drives directly. It has no value until
@@ -67,6 +67,7 @@ describe('HomeService', () => {
   let pageLoading = signal(false);
   let pageError = signal<Error | undefined>(undefined);
   let pageRefetches = 0;
+  let listTransactionsArgs: unknown[] = [];
 
   function settleAll() {
     networth.value.set({ points: [] });
@@ -100,7 +101,10 @@ describe('HomeService', () => {
         {
           provide: TransactionClient,
           useValue: {
-            listTransactions: () => recentTransactions.ref,
+            listTransactions: (...args: Signal<unknown>[]) => {
+              listTransactionsArgs = args.map(arg => arg());
+              return recentTransactions.ref;
+            },
           },
         },
         {
@@ -176,6 +180,24 @@ describe('HomeService', () => {
 
     expect<unknown>(service.data()?.networthOverTime).toBe(next);
     expect(service.networthRefreshing()).toBe(false);
+  });
+
+  // Guards the read order in `data`: networth must be read before the page-level short-circuit,
+  // or a series that resolved while the page was loading is never kept by withPreviousValue.
+  it('should keep a networth series that resolved while page-level state was loading', () => {
+    pageLoading.set(true);
+    settleAll();
+    expect(service.data()).toBeUndefined();
+
+    networth.loading.set(true);
+    pageLoading.set(false);
+
+    expect<unknown>(service.data()?.networthOverTime).toEqual({ points: [] });
+    expect(service.networthRefreshing()).toBe(true);
+  });
+
+  it('should ask for the newest transactions first', () => {
+    expect(listTransactionsArgs).toEqual([1, RECENT_TRANSACTIONS_COUNT, 'date', 'desc', {}]);
   });
 
   it('should have no data while networth loads for the first time', () => {

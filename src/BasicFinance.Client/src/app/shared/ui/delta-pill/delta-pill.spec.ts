@@ -7,6 +7,7 @@ interface PillInputs {
   percent?: number | null;
   goodWhen?: DeltaGoodWhen;
   format?: DeltaFormat;
+  suffix?: string;
 }
 
 describe('DeltaPill', () => {
@@ -23,6 +24,9 @@ describe('DeltaPill', () => {
     }
     if (inputs.format) {
       fixture.componentRef.setInput('format', inputs.format);
+    }
+    if (inputs.suffix) {
+      fixture.componentRef.setInput('suffix', inputs.suffix);
     }
     fixture.detectChanges();
     await fixture.whenStable();
@@ -152,6 +156,15 @@ describe('DeltaPill', () => {
 
       expect(visibleText()).toBe('▲ $120.00');
       expect(host.getAttribute('aria-label')).toBe('up $120.00');
+    });
+  });
+
+  describe('suffix', () => {
+    it('should show and read the suffix after the figures', async () => {
+      await render({ amount: -500, format: 'currency', suffix: 'overspent' });
+
+      expect(visibleText()).toBe('▼ $500.00 overspent');
+      expect(host.getAttribute('aria-label')).toBe('down $500.00 overspent');
     });
   });
 

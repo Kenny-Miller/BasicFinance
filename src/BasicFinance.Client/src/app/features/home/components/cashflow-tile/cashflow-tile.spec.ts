@@ -53,7 +53,9 @@ describe('CashflowTile', () => {
     const text = element.textContent ?? '';
 
     expect(element.querySelector('h2')?.textContent).toContain('Cash flow · 2 months');
-    expect(text).toContain('+$2,511 saved');
+    expect(element.querySelector('app-delta-pill')?.getAttribute('aria-label')).toBe(
+      'up $2,510.57 saved',
+    );
     expect(text).toContain('$1,410.57');
     expect(text).toContain('net in October');
   });
@@ -61,7 +63,9 @@ describe('CashflowTile', () => {
   it('says overspent when spending beat income', async () => {
     const element = await render(cashflow([[2026, 10, 1000, 1500]]));
 
-    expect(element.textContent).toContain('-$500 overspent');
+    const pill = element.querySelector('app-delta-pill');
+    expect(pill?.getAttribute('aria-label')).toBe('down $500.00 overspent');
+    expect(pill?.classList).toContain('text-negative');
   });
 
   it('makes an income and a spending bar per month, with only the newest month solid', async () => {

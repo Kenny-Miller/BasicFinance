@@ -20,8 +20,8 @@ import { authInterceptor } from './core/auth/auth.interceptor';
 import { ENVIRONMENT_CONFIG, EnvironmentConfig } from './environment-config';
 
 /**
- * @deprecated ECharts only backs `spend-activity-chart` and `daily-spend-chart` until they move to
- * `@spartan-ng/helm/chart` (FE-41). New charts use the spartan chart.
+ * @deprecated ECharts only backs `daily-spend-chart` until it moves to `@spartan-ng/helm/chart`
+ * (FE-41). New charts use the spartan chart.
  */
 echarts.use([
   BarChart,

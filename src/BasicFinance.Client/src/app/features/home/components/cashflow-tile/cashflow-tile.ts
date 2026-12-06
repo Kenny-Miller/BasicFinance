@@ -1,12 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import {
-  Component,
-  computed,
-  DEFAULT_CURRENCY_CODE,
-  inject,
-  input,
-  LOCALE_ID,
-} from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 import { HLM_CHART_THEME, HlmChartImports, hlmChartTooltip } from '@spartan-ng/helm/chart';
 import { barY, ChartPoint, defineChart, group } from '@tanstack/charts';
@@ -14,6 +7,8 @@ import { scaleBand } from '@tanstack/charts/scales/band';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
 
 import { CashflowOverTime, MonthlyCashflow } from '../../../../core/data-access/insight-client';
+import { injectFormatters } from '../../../../shared/format/formatters';
+import { DeltaPill } from '../../../../shared/ui/delta-pill/delta-pill';
 
 export type CashflowSeries = 'income' | 'spend';
 
@@ -40,29 +35,14 @@ const SERIES_COLOUR: Record<CashflowSeries, string> = {
  */
 @Component({
   selector: 'app-cashflow-tile',
-  imports: [CurrencyPipe, HlmChartImports],
+  imports: [CurrencyPipe, DeltaPill, HlmChartImports],
   templateUrl: './cashflow-tile.html',
   styleUrl: './cashflow-tile.css',
 })
 export class CashflowTile {
   readonly data = input.required<CashflowOverTime>();
 
-  private readonly currencyPipe = new CurrencyPipe(
-    inject(LOCALE_ID),
-    inject(DEFAULT_CURRENCY_CODE),
-  );
-  private readonly monthShortFormat = new Intl.DateTimeFormat(inject(LOCALE_ID), {
-    month: 'short',
-    timeZone: 'UTC',
-  });
-  private readonly monthLongFormat = new Intl.DateTimeFormat(inject(LOCALE_ID), {
-    month: 'long',
-    timeZone: 'UTC',
-  });
-  private readonly compactFormat = new Intl.NumberFormat(inject(LOCALE_ID), {
-    notation: 'compact',
-    maximumFractionDigits: 1,
-  });
+  private readonly format = injectFormatters();
 
   readonly months = computed(() => this.data().cashflowTimeline);
   readonly latest = computed(() => this.months().at(-1));
@@ -73,8 +53,8 @@ export class CashflowTile {
     return latest ? this.monthName(latest, 'long') : '';
   });
 
-  /** Positive when income beat spending across the window. */
-  readonly saved = computed(() => this.data().netCashflow >= 0);
+  /** "saved" when income beat spending across the window, "overspent" otherwise. */
+  readonly netLabel = computed(() => (this.data().netCashflow >= 0 ? 'saved' : 'overspent'));
 
   readonly bars = computed<CashflowBar[]>(() => {
     const months = this.months();
@@ -90,7 +70,10 @@ export class CashflowTile {
 
   readonly chartOptions = computed(() => {
     const bars = this.bars();
-    const labels = new Map(this.months().map(month => [this.monthKey(month), month]));
+    // Tick labels by bar key, e.g. "2026-10" → "Oct".
+    const labels = new Map(
+      this.months().map(month => [this.monthKey(month), this.monthName(month, 'short')]),
+    );
     const high = bars.reduce((max, bar) => Math.max(max, bar.value), 0);
 
     return {
@@ -114,10 +97,7 @@ export class CashflowTile {
                 ticks: {
                   size: 0,
                   padding: 8,
-                  format: (key: string) => {
-                    const month = labels.get(key);
-                    return month ? this.monthName(month, 'short') : key;
-                  },
+                  format: (key: string) => labels.get(key) ?? key,
                 },
               },
             },
@@ -132,7 +112,7 @@ export class CashflowTile {
                   count: 3,
                   size: 0,
                   padding: 8,
-                  format: (value: number) => this.compact(value),
+                  format: (value: number) => this.format.compactCurrency(value),
                 },
               },
             },
@@ -165,9 +145,9 @@ export class CashflowTile {
     return {
       title: this.monthName(month, 'long'),
       rows: [
-        { label: 'Income', value: this.currency(month.income), color: SERIES_COLOUR.income },
-        { label: 'Spending', value: this.currency(month.spend), color: SERIES_COLOUR.spend },
-        { label: 'Net', value: this.currency(month.net) },
+        { label: 'Income', value: this.format.currency(month.income), color: SERIES_COLOUR.income },
+        { label: 'Spending', value: this.format.currency(month.spend), color: SERIES_COLOUR.spend },
+        { label: 'Net', value: this.format.currency(month.net) },
       ],
     };
   }
@@ -178,14 +158,6 @@ export class CashflowTile {
 
   private monthName(month: MonthlyCashflow, style: 'short' | 'long'): string {
     const date = new Date(Date.UTC(month.year, month.month - 1, 1));
-    return (style === 'short' ? this.monthShortFormat : this.monthLongFormat).format(date);
-  }
-
-  private compact(value: number): string {
-    return `$${this.compactFormat.format(value).toLowerCase()}`;
-  }
-
-  private currency(value: number): string {
-    return this.currencyPipe.transform(value) ?? '';
+    return style === 'short' ? this.format.monthShort(date) : this.format.monthLong(date);
   }
 }

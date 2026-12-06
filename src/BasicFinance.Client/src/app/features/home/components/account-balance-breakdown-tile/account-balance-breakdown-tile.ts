@@ -2,7 +2,10 @@ import { CurrencyPipe, PercentPipe } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 
 import { AccountType } from '../../../../core/data-access/account-type-client';
-import { AccountBalancesByType } from '../../../../core/data-access/insight-client';
+import {
+  AccountBalancesByType,
+  AccountTypeBalance,
+} from '../../../../core/data-access/insight-client';
 
 /** Segment colours for asset types, in order (green, blue, amber, …). */
 const ASSET_COLOURS = [
@@ -49,13 +52,13 @@ export class AccountBalanceBreakdownTile {
     return this.data()
       .accountTypeBalances.filter(entry => entry.balance > 0)
       .sort((a, b) => b.balance - a.balance)
-      .map((entry, index) => ({
-        code: entry.accountTypeCode,
-        name: this.typeName(entry.accountTypeCode),
-        balance: entry.balance,
-        share: total > 0 ? entry.balance / total : 0,
-        colour: ASSET_COLOURS[Math.min(index, ASSET_COLOURS.length - 1)],
-      }));
+      .map((entry, index) =>
+        this.toSegment(
+          entry,
+          total > 0 ? entry.balance / total : 0,
+          ASSET_COLOURS[Math.min(index, ASSET_COLOURS.length - 1)],
+        ),
+      );
   });
 
   /** Liability types with a balance, largest debt first. */
@@ -63,16 +66,20 @@ export class AccountBalanceBreakdownTile {
     this.data()
       .accountTypeBalances.filter(entry => entry.balance < 0)
       .sort((a, b) => a.balance - b.balance)
-      .map(entry => ({
-        code: entry.accountTypeCode,
-        name: this.typeName(entry.accountTypeCode),
-        balance: entry.balance,
-        share: 0,
-        colour: 'var(--negative)',
-      })),
+      .map(entry => this.toSegment(entry, 0, 'var(--negative)')),
   );
 
-  private typeName(code: string): string {
-    return this.typeNames().get(code) ?? code;
+  /** Every type with a balance: assets, then liabilities. */
+  readonly legend = computed(() => [...this.assets(), ...this.liabilities()]);
+
+  private toSegment(entry: AccountTypeBalance, share: number, colour: string): BalanceSegment {
+    const code = entry.accountTypeCode;
+    return {
+      code,
+      name: this.typeNames().get(code) ?? code,
+      balance: entry.balance,
+      share,
+      colour,
+    };
   }
 }

@@ -73,6 +73,31 @@ describe('AccountBalanceBreakdownTile', () => {
     expect(component.assets().map(s => s.code)).toEqual(['CHK']);
   });
 
+  it('lists assets then liabilities, with a divider above the first liability', async () => {
+    const element = await render(
+      balances([
+        ['CHK', 1000],
+        ['CC', -250],
+        ['LOAN', -900],
+      ]),
+    );
+
+    const rows = Array.from(element.querySelectorAll('li'));
+    expect(rows.map(row => row.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+      'Cash $1,000.00',
+      'Loans -$900.00',
+      'Credit cards -$250.00',
+    ]);
+    expect(rows.map(row => row.classList.contains('border-t'))).toEqual([false, true, false]);
+    expect(rows[1].querySelector('.text-negative')).not.toBeNull();
+  });
+
+  it('has no divider when there are only liabilities', async () => {
+    const element = await render(balances([['CC', -250]]));
+
+    expect(element.querySelector('li')?.classList.contains('border-t')).toBe(false);
+  });
+
   it('hides the bar when there are no assets', async () => {
     const element = await render(balances([['CC', -250]]));
 

@@ -1,13 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import {
-  Component,
-  computed,
-  DEFAULT_CURRENCY_CODE,
-  inject,
-  input,
-  LOCALE_ID,
-  model,
-} from '@angular/core';
+import { Component, computed, input, model } from '@angular/core';
 
 import { HLM_CHART_THEME, HlmChartImports, hlmChartTooltip } from '@spartan-ng/helm/chart';
 import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
@@ -17,6 +9,7 @@ import { scaleUtc } from 'd3-scale';
 import { curveMonotoneX } from 'd3-shape';
 
 import { LookbackRange, Networth } from '../../../../core/data-access/insight-client';
+import { injectFormatters } from '../../../../shared/format/formatters';
 import { DeltaPill } from '../../../../shared/ui/delta-pill/delta-pill';
 
 export const NET_WORTH_RANGE_OPTIONS: readonly { value: LookbackRange; label: string }[] = [
@@ -55,20 +48,7 @@ export class NetWorthTile {
 
   readonly rangeOptions = NET_WORTH_RANGE_OPTIONS;
 
-  private readonly currencyPipe = new CurrencyPipe(
-    inject(LOCALE_ID),
-    inject(DEFAULT_CURRENCY_CODE),
-  );
-  private readonly monthFormat = new Intl.DateTimeFormat(inject(LOCALE_ID), {
-    month: 'short',
-    timeZone: 'UTC',
-  });
-  private readonly dayFormat = new Intl.DateTimeFormat(inject(LOCALE_ID), {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+  private readonly format = injectFormatters();
 
   /** The timeline as chart points, oldest first. Dates are UTC days. */
   readonly points = computed<NetWorthPoint[]>(() =>
@@ -138,36 +118,36 @@ export class NetWorthTile {
         },
         {
           focus: 'nearest-x',
-          tooltip: hlmChartTooltip({
+          tooltip: hlmChartTooltip<NetWorthPoint, Date, number>({
             items: [
-              { channel: 'x', label: 'Date', text: point => this.dayLabel(point.xValue) },
-              { channel: 'y', label: 'Net worth', text: point => this.currency(point.yValue) },
+              { channel: 'x', label: 'Date', text: point => this.format.day(point.xValue) },
+              {
+                channel: 'y',
+                label: 'Net worth',
+                text: point => this.format.currency(point.yValue),
+              },
             ],
           }),
         },
       ),
       ariaLabel: 'Net worth over time',
       ariaDescription: last
-        ? `Net worth from ${this.dayLabel(points[0].date)} to ${this.dayLabel(last.date)}.`
+        ? `Net worth from ${this.format.day(points[0].date)} to ${this.format.day(last.date)}.`
         : undefined,
       height: CHART_HEIGHT,
       idPrefix: 'net-worth',
     };
   });
 
-  /** Month ticks read "NOV"; ticks inside a month (short ranges) read "NOV 4". */
-  private readonly tickLabel = (value: Date): string => {
-    const month = this.monthFormat.format(value).toUpperCase();
-    return value.getUTCDate() === 1 ? month : `${month} ${value.getUTCDate()}`;
+  /** Year ticks read "2026", month ticks "Nov", and ticks inside a month (short ranges) "Nov 4". */
+  readonly tickLabel = (value: Date): string => {
+    const day = value.getUTCDate();
+    if (day === 1 && value.getUTCMonth() === 0) {
+      return String(value.getUTCFullYear());
+    }
+    const month = this.format.monthShort(value);
+    return day === 1 ? month : `${month} ${day}`;
   };
-
-  private dayLabel(value: unknown): string {
-    return value instanceof Date ? this.dayFormat.format(value) : String(value);
-  }
-
-  private currency(value: unknown): string {
-    return typeof value === 'number' ? (this.currencyPipe.transform(value) ?? '') : String(value);
-  }
 
   /** The y-domain, padded so the line never touches the plot edges. */
   private valueDomain(points: readonly NetWorthPoint[]): [number, number] {

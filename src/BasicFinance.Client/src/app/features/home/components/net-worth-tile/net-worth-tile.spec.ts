@@ -93,6 +93,16 @@ describe('NetWorthTile', () => {
     expect(options.idPrefix).toBe('net-worth');
   });
 
+  it('should label axis ticks by year, month or day', () => {
+    const label = (year: number, month: number, day: number) =>
+      tile().tickLabel(new Date(Date.UTC(year, month, day)));
+
+    expect(label(2026, 0, 1)).toBe('2026');
+    expect(label(2026, 10, 1)).toBe('Nov');
+    expect(label(2026, 10, 4)).toBe('Nov 4');
+    expect(label(2026, 0, 15)).toBe('Jan 15');
+  });
+
   it('should rebuild the chart options when the data changes', () => {
     const before = tile().chartOptions();
 

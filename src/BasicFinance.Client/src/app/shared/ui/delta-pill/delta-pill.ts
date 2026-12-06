@@ -1,12 +1,7 @@
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
-import {
-  Component,
-  computed,
-  DEFAULT_CURRENCY_CODE,
-  inject,
-  input,
-  LOCALE_ID,
-} from '@angular/core';
+import { Component, computed, inject, input, LOCALE_ID } from '@angular/core';
+
+import { injectFormatters } from '../../format/formatters';
 
 export type DeltaDirection = 'up' | 'down' | 'flat';
 export type DeltaGoodWhen = 'up' | 'down';
@@ -35,11 +30,9 @@ export class DeltaPill {
   readonly percent = input<number | null>(null);
   readonly goodWhen = input<DeltaGoodWhen>('up');
   readonly format = input<DeltaFormat>('both');
+  readonly suffix = input<string>();
 
-  private readonly currencyPipe = new CurrencyPipe(
-    inject(LOCALE_ID),
-    inject(DEFAULT_CURRENCY_CODE),
-  );
+  private readonly formatters = injectFormatters();
   private readonly decimalPipe = new DecimalPipe(inject(LOCALE_ID));
 
   /** Percent-only pills fall back to the amount when no percent is available. */
@@ -84,12 +77,13 @@ export class DeltaPill {
   readonly ariaLabel = computed(() => {
     const parts: string[] = [];
     if (this.showAmount()) {
-      parts.push(this.currencyPipe.transform(this.absAmount()) ?? '');
+      parts.push(this.formatters.currency(this.absAmount()));
     }
     if (this.showPercent()) {
       parts.push(`${this.decimalPipe.transform(this.absPercent(), PERCENT_DIGITS)} percent`);
     }
     const word = this.direction() === 'flat' ? 'no change' : this.direction();
-    return `${word} ${parts.join(', ')}`;
+    const suffix = this.suffix();
+    return `${word} ${parts.join(', ')}${suffix ? ` ${suffix}` : ''}`;
   });
 }

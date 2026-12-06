@@ -4,16 +4,12 @@
       Cash flow · {{ months().length }} months
     </h2>
     @if (months().length > 0) {
-      <span
-        class="rounded-full px-2 py-0.5 text-xs font-medium"
-        [class]="saved() ? 'bg-positive-tint text-positive' : 'bg-negative-tint text-negative'"
-      >
-        @if (saved()) {
-          +{{ data().netCashflow | currency: undefined : 'symbol' : '1.0-0' }} saved
-        } @else {
-          {{ data().netCashflow | currency: undefined : 'symbol' : '1.0-0' }} overspent
-        }
-      </span>
+      <app-delta-pill
+        [amount]="data().netCashflow"
+        goodWhen="up"
+        format="currency"
+        [suffix]="netLabel()"
+      />
     }
   </div>
 
@@ -27,11 +23,11 @@
 
     <div class="flex items-center gap-4 text-xs text-muted-foreground">
       <span class="flex items-center gap-1.5">
-        <span class="size-1.5 rounded-full bg-chart-current"></span>
+        <span class="size-1.5 rounded-full bg-chart-current" aria-hidden="true"></span>
         Income
       </span>
       <span class="flex items-center gap-1.5">
-        <span class="size-1.5 rounded-full bg-chart-spend"></span>
+        <span class="size-1.5 rounded-full bg-chart-spend" aria-hidden="true"></span>
         Spending
       </span>
     </div>

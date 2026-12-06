@@ -1,12 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import {
-  Component,
-  computed,
-  DEFAULT_CURRENCY_CODE,
-  inject,
-  input,
-  LOCALE_ID,
-} from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 
 import { HLM_CHART_THEME, HlmChartImports, hlmChartTooltip } from '@spartan-ng/helm/chart';
 import { ChartPoint, d3Curve, defineChart, dot, lineY, ruleY } from '@tanstack/charts';
@@ -15,6 +8,7 @@ import { curveMonotoneX } from 'd3-shape';
 
 import { SpendingOverTime } from '../../../../core/data-access/insight-client';
 import { TodayService } from '../../../../core/time/today.service';
+import { injectFormatters } from '../../../../shared/format/formatters';
 import { DeltaPill } from '../../../../shared/ui/delta-pill/delta-pill';
 
 /** One day of the period: cumulative spend this period (to today) and last period. */
@@ -44,26 +38,12 @@ export class SpendingTile {
   readonly data = input.required<SpendingOverTime>();
 
   private readonly today = inject(TodayService).today;
-  private readonly currencyPipe = new CurrencyPipe(
-    inject(LOCALE_ID),
-    inject(DEFAULT_CURRENCY_CODE),
-  );
-  private readonly monthLongFormat = new Intl.DateTimeFormat(inject(LOCALE_ID), {
-    month: 'long',
-    timeZone: 'UTC',
-  });
-  private readonly monthShortFormat = new Intl.DateTimeFormat(inject(LOCALE_ID), {
-    month: 'short',
-    timeZone: 'UTC',
-  });
+  private readonly format = injectFormatters();
 
   private readonly periodStart = computed(() => new Date(this.data().page.windowStart));
   private readonly previousStart = computed(() => new Date(this.data().previousPeriodStart));
-
-  /** e.g. "November". */
-  readonly monthName = computed(() => this.monthLongFormat.format(this.periodStart()));
-  /** e.g. "October". */
-  readonly previousMonthName = computed(() => this.monthLongFormat.format(this.previousStart()));
+  readonly monthName = computed(() => this.format.monthLong(this.periodStart()));
+  readonly previousMonthName = computed(() => this.format.monthLong(this.previousStart()));
 
   /**
    * The last day of the period that has happened. The API repeats the latest total after today,
@@ -75,7 +55,7 @@ export class SpendingTile {
     if (data.page.nextAsOf !== null) {
       return length;
     }
-    // Today is a local date; the period starts on a UTC day. Compare them as UTC days.
+
     const today = this.today();
     const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
     const elapsed = Math.round((todayUtc - this.periodStart().getTime()) / DAY_MS) + 1;
@@ -101,7 +81,8 @@ export class SpendingTile {
     const last = currentPoints.at(-1);
     const high = this.maxSpend(points);
     const length = points.length;
-    const month = this.monthShortFormat.format(this.periodStart()).toUpperCase();
+    // Days are of this period, so ticks and tooltips read "Nov 15" for both lines.
+    const month = this.format.monthShort(this.periodStart());
 
     return {
       definition: defineChart(
@@ -167,25 +148,27 @@ export class SpendingTile {
     if (!point) {
       return { rows: [] };
     }
-    const rows = [
-      {
-        label: this.previousMonthName(),
-        value: this.currency(point.previous),
-        color: 'var(--chart-previous)',
-      },
-    ];
-    if (point.current !== null) {
-      rows.unshift({
-        label: this.monthName(),
-        value: this.currency(point.current),
-        color: 'var(--chart-spend)',
-      });
-    }
-    return { title: `${month} ${point.day}`, rows };
-  }
-
-  private currency(value: number): string {
-    return this.currencyPipe.transform(value) ?? '';
+    const current =
+      point.current === null
+        ? []
+        : [
+          {
+            label: this.monthName(),
+            value: this.format.currency(point.current),
+            color: 'var(--chart-spend)',
+          },
+        ];
+    return {
+      title: `${month} ${point.day}`,
+      rows: [
+        ...current,
+        {
+          label: this.previousMonthName(),
+          value: this.format.currency(point.previous),
+          color: 'var(--chart-previous)',
+        },
+      ],
+    };
   }
 
   private maxSpend(points: readonly SpendingPoint[]): number {
