@@ -152,12 +152,12 @@ export class SpendingTile {
       point.current === null
         ? []
         : [
-          {
-            label: this.monthName(),
-            value: this.format.currency(point.current),
-            color: 'var(--chart-spend)',
-          },
-        ];
+            {
+              label: this.monthName(),
+              value: this.format.currency(point.current),
+              color: 'var(--chart-spend)',
+            },
+          ];
     return {
       title: `${month} ${point.day}`,
       rows: [

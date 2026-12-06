@@ -10,4 +10,4 @@ import { TransactionsListSkeleton } from '../../../../shared/ui/transactions/tra
   templateUrl: './home-skeleton.html',
   styleUrl: './home-skeleton.css',
 })
-export class HomeSkeleton { }
+export class HomeSkeleton {}
