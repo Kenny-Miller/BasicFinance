@@ -1,41 +1,17 @@
-import { Component, WritableSignal, computed, input, signal } from '@angular/core';
+import { Component, computed, input, model, signal } from '@angular/core';
 
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronLeft, lucideChevronRight, lucideCornerDownLeft } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 
-const MAX_VISIBLE_PAGES = 5;
-
-function buildPageWindow(total: number, current: number): (number | null)[] {
-  if (total <= MAX_VISIBLE_PAGES) {
-    return Array.from({ length: total }, (_, index) => index + 1);
-  }
-
-  const items: (number | null)[] = [1];
-  if (current > 3) {
-    items.push(null);
-  }
-
-  const windowStart = Math.max(2, current - 1);
-  const windowEnd = Math.min(total - 1, current + 1);
-  for (let page = windowStart; page <= windowEnd; page++) {
-    items.push(page);
-  }
-
-  if (current < total - 2) {
-    items.push(null);
-  }
-  items.push(total);
-
-  return items;
-}
+import { buildPaginationNumberWindow } from '../../data/pagination';
 
 @Component({
   selector: 'app-paginator',
-  imports: [HlmButtonImports, HlmFieldImports, HlmInputImports, HlmSelectImports, NgIcon],
+  imports: [HlmButtonImports, HlmFieldImports, HlmInputGroupImports, HlmSelectImports, NgIcon],
   providers: [
     provideIcons({
       lucideChevronLeft,
@@ -47,44 +23,60 @@ function buildPageWindow(total: number, current: number): (number | null)[] {
   styleUrl: './paginator.css',
 })
 export class Paginator {
-  readonly page = input.required<WritableSignal<number>>();
-  readonly pageSize = input.required<WritableSignal<number>>();
+  /**
+   * The current page number (1-based index).
+   */
+  readonly page = model.required<number>();
+
+  /**
+   * The number of items to display per page.
+   */
+  readonly pageSize = model.required<number>();
+
+  /**
+   * The total number of items across all pages.
+   */
   readonly totalCount = input.required<number>();
 
-  readonly pageSizeOptions = [10, 20, 50, 100];
-  readonly pageSelector = signal<number | null>(null);
+  /**
+   * The prefix for the ids of the paginator's controls.
+   */
+  readonly id = input.required<string>();
 
-  readonly currentPage = computed(() => this.page()());
-  readonly currentPageSize = computed(() => this.pageSize()());
+  protected readonly pageSizeId = computed(() => `${this.id()}-page-size`);
+  protected readonly pageSelectorId = computed(() => `${this.id()}-page-selector`);
 
-  readonly totalPages = computed(() =>
-    Math.max(1, Math.ceil(this.totalCount() / this.currentPageSize())),
+  protected readonly pageSizeOptions = [10, 20, 50, 100];
+  protected readonly pageSelector = signal<number | null>(null);
+  protected readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.totalCount() / this.pageSize())),
   );
-  readonly rangeStart = computed(() => {
-    return this.totalCount() === 0 ? 0 : (this.currentPage() - 1) * this.currentPageSize() + 1;
-  });
-  readonly rangeEnd = computed(() =>
-    Math.min(this.currentPage() * this.currentPageSize(), this.totalCount()),
+  protected readonly rangeStart = computed(() =>
+    this.totalCount() === 0 ? 0 : (this.page() - 1) * this.pageSize() + 1,
   );
-  readonly previousDisabled = computed(() => this.currentPage() <= 1);
-  readonly nextDisabled = computed(() => this.currentPage() >= this.totalPages());
+  protected readonly rangeEnd = computed(() =>
+    Math.min(this.page() * this.pageSize(), this.totalCount()),
+  );
+  protected readonly previousDisabled = computed(() => this.page() <= 1);
+  protected readonly nextDisabled = computed(() => this.page() >= this.totalPages());
+  protected readonly pageWindow = computed(() =>
+    buildPaginationNumberWindow(this.totalPages(), this.page()),
+  );
 
-  readonly pageWindow = computed(() => buildPageWindow(this.totalPages(), this.currentPage()));
-
-  changePage(page: number): void {
-    this.page().set(page);
+  protected changePage(page: number): void {
+    this.page.set(page);
   }
 
-  selectPageSize(pageSize: number | null | undefined): void {
+  protected selectPageSize(pageSize: number | null | undefined): void {
     if (pageSize == null) {
       return;
     }
 
-    this.pageSize().set(pageSize);
-    this.page().set(1);
+    this.pageSize.set(pageSize);
+    this.page.set(1);
   }
 
-  selectPage(): void {
+  protected selectPage(): void {
     const target = this.pageSelector();
     if (target == null) {
       return;
@@ -94,15 +86,8 @@ export class Paginator {
     this.changePage(Math.min(Math.max(1, Math.trunc(target)), this.totalPages()));
   }
 
-  pageSelectorKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      this.selectPage();
-    }
-  }
-
-  pageSelectorChanged(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    this.pageSelector.set(target.valueAsNumber || null);
+  protected pageSelectorChanged(event: Event): void {
+    const { valueAsNumber } = event.target as HTMLInputElement;
+    this.pageSelector.set(Number.isNaN(valueAsNumber) ? null : valueAsNumber);
   }
 }

@@ -112,6 +112,8 @@ Test the full pipeline: endpoint → middleware → DbContext → PostgreSQL. Us
 - `core/api/generated/` imports are confined to `core/`: feature code only imports the data-access facades, which may re-export (and alias) generated types. `openapi-ts.config.ts` is pinned (`responseStyle: 'fields'`, `throwOnError: true`, no extra plugins) so `gen:api` must produce a clean no-diff against committed output.
 - Tests use Vitest (`@angular/build:unit-test`). Spec files colocated as `*.spec.ts`; run headless with `npm run test:unit`.
 - All component CSS files are intentionally left empty. Styling is applied via Tailwind CSS v4 utility classes inline in templates.
+- Pure helpers (no `this`, no injected state) are non-exported `function`s at module level in the file that uses them, not `private static` or private methods. Helpers that need `this` stay `private` methods. Move a helper to `shared/data/` only when it is reused or tested on its own.
+- Component member access (per the Angular style guide): inputs, outputs, models and anything a parent calls are public; members only the template uses are `protected`; members only the class uses are `private`. Fields are `readonly` unless they are reassigned. No `_` prefix on private members. Specs test `protected` members through the DOM, not by calling them. Convert existing components when you next touch them.
 
 ## Documentation
 

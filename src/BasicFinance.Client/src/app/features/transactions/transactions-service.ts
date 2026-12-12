@@ -1,9 +1,16 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import {
+  Injectable,
+  Resource,
+  Signal,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 
 import type { ListResult } from '../../core/api/list-result';
 import { Account, AccountClient } from '../../core/data-access/account-client';
 import {
-  DailySummaryResponse,
   Transaction,
   TransactionClient,
   TransactionFilters,
@@ -16,7 +23,6 @@ import { DEFAULT_TIME_PERIOD, TimePeriod } from '../../shared/data/time-period';
 export interface TransactionsData {
   accounts: ListResult<Account>;
   transactions: ListResult<Transaction>;
-  dailySummary: DailySummaryResponse;
   transactionSummary: TransactionSummaryResponse;
 }
 
@@ -43,15 +49,6 @@ const EMPTY_PERIOD_SUMMARY: TransactionPeriodSummary = {
   netFlow: 0,
 };
 
-const EMPTY_DAILY_SUMMARY: DailySummaryResponse = {
-  currentStart: '',
-  currentEnd: '',
-  previousStart: '',
-  previousEnd: '',
-  currentPeriod: [],
-  previousPeriod: [],
-};
-
 const EMPTY_TRANSACTION_SUMMARY: TransactionSummaryResponse = {
   currentStart: '',
   currentEnd: '',
@@ -60,6 +57,13 @@ const EMPTY_TRANSACTION_SUMMARY: TransactionSummaryResponse = {
   currentPeriod: EMPTY_PERIOD_SUMMARY,
   previousPeriod: EMPTY_PERIOD_SUMMARY,
 };
+
+function latestValue<T>(resource: Resource<T | undefined>): Signal<T | undefined> {
+  return linkedSignal<T | undefined, T | undefined>({
+    source: () => (resource.hasValue() ? resource.value() : undefined),
+    computation: (value, previous) => value ?? previous?.value,
+  }).asReadonly();
+}
 
 @Injectable({
   providedIn: 'root',
@@ -71,11 +75,16 @@ export class TransactionsService {
 
   readonly selectedTimePeriod = signal<TimePeriod>(DEFAULT_TIME_PERIOD);
   readonly selectedDate = signal(new Date());
-  readonly page = signal<number>(1);
   readonly pageSize = signal<number>(10);
   readonly sortField = signal<string>('date');
   readonly sortDirection = signal<string>('desc');
-  readonly filters = signal<TransactionFilters>({});
+  private readonly filterState = signal<TransactionFilters>({});
+
+  /** The filters applied to the transaction list. */
+  readonly filters = this.filterState.asReadonly();
+
+  /** The current page, reset to the first page whenever the filters change. */
+  readonly page = linkedSignal({ source: this.filters, computation: () => 1 });
 
   private readonly listAccounts = this.accountClient.listAccounts(
     signal(1),
@@ -92,23 +101,23 @@ export class TransactionsService {
     this.sortDirection,
     this.filters,
   );
+
   private readonly transactionSummary = this.transactionsClient.transactionSummaryResource(
     this.selectedDate,
     this.selectedTimePeriod,
   );
 
-  private readonly dailySummary = this.transactionsClient.dailyTransactionSummaryResource(
-    this.selectedDate,
-    this.selectedTimePeriod,
-  );
+  private readonly latestAccounts = latestValue(this.listAccounts);
+  private readonly latestTransactions = latestValue(this.listTransactions);
+  private readonly latestTransactionSummary = latestValue(this.transactionSummary);
 
+  /** True until the page data has loaded once; later loads keep showing the previous data. */
   readonly loading = computed(
     () =>
       this.pageService.loading() ||
-      (!this.listAccounts.hasValue() &&
-        !this.listTransactions.hasValue() &&
-        !this.dailySummary.hasValue() &&
-        !this.transactionSummary.hasValue()),
+      !this.latestAccounts() ||
+      !this.latestTransactions() ||
+      !this.latestTransactionSummary(),
   );
 
   /** The global transaction types, shared via page-level state. */
@@ -124,29 +133,24 @@ export class TransactionsService {
       this.pageService.error() ||
       this.listAccounts.error() ||
       this.listTransactions.error() ||
-      this.dailySummary.error() ||
       this.transactionSummary.error(),
   );
 
-  readonly data = computed<TransactionsData>(() => {
-    const accounts = this.listAccounts.value();
-    const transactions = this.listTransactions.value();
-    const dailySummary = this.dailySummary.value();
-    const transactionSummary = this.transactionSummary.value();
+  /** The latest loaded page data, kept while new data loads. */
+  readonly data = computed<TransactionsData>(() => ({
+    accounts: this.latestAccounts() ?? EMPTY_ACCOUNTS,
+    transactions: this.latestTransactions() ?? EMPTY_TRANSACTIONS,
+    transactionSummary: this.latestTransactionSummary() ?? EMPTY_TRANSACTION_SUMMARY,
+  }));
 
-    return {
-      accounts: accounts ?? EMPTY_ACCOUNTS,
-      transactions: transactions ?? EMPTY_TRANSACTIONS,
-      dailySummary: dailySummary ?? EMPTY_DAILY_SUMMARY,
-      transactionSummary: transactionSummary ?? EMPTY_TRANSACTION_SUMMARY,
-    };
-  });
+  updateFilters(filters: TransactionFilters): void {
+    this.filterState.set(filters);
+  }
 
   refetchAll(): void {
     this.pageService.refetchAll();
     this.listAccounts.reload();
     this.listTransactions.reload();
     this.transactionSummary.reload();
-    this.dailySummary.reload();
   }
 }

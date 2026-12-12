@@ -1,13 +1,13 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { vi } from 'vite-plus/test';
+import { By } from '@angular/platform-browser';
 
 import { Paginator } from './paginator';
 
 @Component({
   selector: 'app-test-host',
-  template: '<app-paginator [page]="page" [pageSize]="pageSize" [totalCount]="totalCount()" />',
+  template:
+    '<app-paginator id="test" [(page)]="page" [(pageSize)]="pageSize" [totalCount]="totalCount()" />',
   imports: [Paginator],
 })
 class TestHost {
@@ -19,7 +19,6 @@ class TestHost {
 describe('Paginator', () => {
   let fixture: ComponentFixture<TestHost>;
   let host: TestHost;
-  let paginator: Paginator;
 
   const setup = (
     overrides: { page?: number; pageSize?: number; totalCount?: number } = {},
@@ -35,71 +34,51 @@ describe('Paginator', () => {
     host.pageSize.set(overrides.pageSize ?? 10);
     host.totalCount.set(overrides.totalCount ?? 0);
     fixture.detectChanges();
-    paginator = fixture.debugElement.children[0].componentInstance as Paginator;
+  };
+
+  const query = <T extends Element>(selector: string): T =>
+    fixture.nativeElement.querySelector(selector) as T;
+
+  const pageButtonLabels = (): (string | null)[] =>
+    Array.from(
+      fixture.nativeElement.querySelectorAll(
+        'nav button[aria-label^="Page "], nav span[aria-hidden]',
+      ),
+    )
+      .map(element => (element as HTMLElement).textContent?.trim() ?? '')
+      .filter(text => text === '…' || /^\d+$/.test(text))
+      .map(text => (text === '…' ? null : text));
+
+  const pageSelectorInput = (): HTMLInputElement => query('input[type="number"]');
+
+  const goToPage = (value: string): void => {
+    const input = pageSelectorInput();
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+  };
+
+  const changePageSize = (pageSize: number | null): void => {
+    fixture.debugElement.query(By.css('hlm-select')).triggerEventHandler('valueChange', pageSize);
+    fixture.detectChanges();
   };
 
   it('should create', () => {
     setup();
-    expect(paginator).toBeTruthy();
+    expect(query('app-paginator')).toBeTruthy();
   });
 
-  describe('pageWindow', () => {
-    it('should show every page when there are five or fewer', () => {
-      setup({ totalCount: 50 });
-      expect(paginator.pageWindow()).toEqual([1, 2, 3, 4, 5]);
-    });
-
-    it('should use ellipses around the current page when there are more than seven', () => {
+  describe('page buttons', () => {
+    it('should render the page window with gaps', () => {
       setup({ totalCount: 1000, page: 50 });
-      expect(paginator.pageWindow()).toEqual([1, null, 49, 50, 51, null, 100]);
+      expect(pageButtonLabels()).toEqual(['1', null, '49', '50', '51', null, '100']);
     });
 
-    it('should omit the leading ellipsis near the start', () => {
-      setup({ totalCount: 1000, page: 1 });
-      expect(paginator.pageWindow()).toEqual([1, 2, null, 100]);
-    });
-
-    it('should omit the trailing ellipsis near the end', () => {
-      setup({ totalCount: 1000, page: 99 });
-      expect(paginator.pageWindow()).toEqual([1, null, 98, 99, 100]);
-    });
-  });
-
-  describe('navigation state', () => {
-    it('should disable previous on the first page', () => {
-      setup({ totalCount: 100 });
-      expect(paginator.previousDisabled()).toBe(true);
-      expect(paginator.nextDisabled()).toBe(false);
-    });
-
-    it('should disable next on the last page', () => {
-      setup({ totalCount: 100, page: 10 });
-      expect(paginator.nextDisabled()).toBe(true);
-      expect(paginator.previousDisabled()).toBe(false);
-    });
-  });
-
-  describe('row range', () => {
-    it('should be zero when there are no items', () => {
-      setup();
-      expect(paginator.rangeStart()).toBe(0);
-      expect(paginator.rangeEnd()).toBe(0);
-    });
-
-    it('should cap the end of the last partial page', () => {
-      setup({ totalCount: 25, page: 3 });
-      expect(paginator.rangeStart()).toBe(21);
-      expect(paginator.rangeEnd()).toBe(25);
-    });
-  });
-
-  describe('changePage', () => {
-    it('should write the requested page to the page signal', () => {
-      setup({ totalCount: 60 });
-
-      paginator.changePage(4);
-
-      expect(host.page()).toBe(4);
+    it('should mark only the current page button as the current page', () => {
+      setup({ totalCount: 60, page: 3 });
+      const current = fixture.nativeElement.querySelectorAll('button[aria-current="page"]');
+      expect(current.length).toBe(1);
+      expect(current[0].textContent.trim()).toBe('3');
     });
 
     it('should update the page signal when a page button is clicked', () => {
@@ -107,88 +86,148 @@ describe('Paginator', () => {
       const buttons = Array.from(
         fixture.nativeElement.querySelectorAll('button'),
       ) as HTMLButtonElement[];
-      const pageButton = buttons.find(button => button.textContent?.trim() === '2');
 
-      pageButton?.click();
+      buttons.find(button => button.textContent?.trim() === '2')?.click();
 
       expect(host.page()).toBe(2);
     });
   });
 
-  describe('selectPage', () => {
-    it('should write the selected page and clear the selector', () => {
-      setup({ totalCount: 500 });
-      paginator.pageSelector.set(42);
+  describe('previous and next', () => {
+    it('should disable previous on the first page', () => {
+      setup({ totalCount: 100 });
+      expect(query<HTMLButtonElement>('[aria-label="Previous page"]').disabled).toBe(true);
+      expect(query<HTMLButtonElement>('[aria-label="Next page"]').disabled).toBe(false);
+    });
 
-      paginator.selectPage();
+    it('should disable next on the last page', () => {
+      setup({ totalCount: 100, page: 10 });
+      expect(query<HTMLButtonElement>('[aria-label="Next page"]').disabled).toBe(true);
+      expect(query<HTMLButtonElement>('[aria-label="Previous page"]').disabled).toBe(false);
+    });
+
+    it('should step one page at a time', () => {
+      setup({ totalCount: 100, page: 5 });
+
+      query<HTMLButtonElement>('[aria-label="Next page"]').click();
+      expect(host.page()).toBe(6);
+
+      query<HTMLButtonElement>('[aria-label="Previous page"]').click();
+      expect(host.page()).toBe(5);
+    });
+  });
+
+  describe('row range', () => {
+    const rangeText = (): string =>
+      query<HTMLElement>('nav p').textContent?.replace(/\s+/g, ' ').trim() ?? '';
+
+    it('should be zero when there are no items', () => {
+      setup();
+      expect(rangeText()).toBe('Showing 0–0 of 0');
+    });
+
+    it('should cap the end of the last partial page', () => {
+      setup({ totalCount: 25, page: 3 });
+      expect(rangeText()).toBe('Showing 21–25 of 25');
+    });
+  });
+
+  describe('labels', () => {
+    const labelFor = (text: string): HTMLLabelElement =>
+      Array.from(
+        fixture.nativeElement.querySelectorAll('label') as NodeListOf<HTMLLabelElement>,
+      ).find(label => label.textContent?.trim() === text)!;
+
+    it('should label the page size select', () => {
+      setup({ totalCount: 100 });
+      const trigger = query<HTMLButtonElement>('[data-slot="select-trigger"]');
+
+      expect(trigger.id).toBe('test-page-size');
+      expect(labelFor('Items').htmlFor).toBe(trigger.id);
+    });
+
+    it('should label the go to input', () => {
+      setup({ totalCount: 100 });
+
+      expect(pageSelectorInput().id).toBe('test-page-selector');
+      expect(labelFor('Go to').htmlFor).toBe(pageSelectorInput().id);
+    });
+  });
+
+  describe('go to page', () => {
+    it('should go to the typed page and clear the input', () => {
+      setup({ totalCount: 500 });
+      goToPage('42');
+
+      query<HTMLButtonElement>('[aria-label="Go to page"]').click();
+      fixture.detectChanges();
 
       expect(host.page()).toBe(42);
-      expect(paginator.pageSelector()).toBeNull();
+      expect(pageSelectorInput().value).toBe('');
     });
 
     it('should clamp a target above the last page to the last page', () => {
       setup({ totalCount: 100 });
-      paginator.pageSelector.set(999);
+      goToPage('999');
 
-      paginator.selectPage();
+      query<HTMLButtonElement>('[aria-label="Go to page"]').click();
 
       expect(host.page()).toBe(10);
     });
 
     it('should clamp a target below the first page to the first page', () => {
-      setup({ totalCount: 100 });
-      paginator.pageSelector.set(-5);
+      setup({ totalCount: 100, page: 3 });
+      goToPage('-5');
 
-      paginator.selectPage();
+      query<HTMLButtonElement>('[aria-label="Go to page"]').click();
 
       expect(host.page()).toBe(1);
     });
 
-    it('should do nothing when the selector is empty', () => {
+    it('should treat zero as the first page', () => {
+      setup({ totalCount: 100, page: 3 });
+      goToPage('0');
+
+      query<HTMLButtonElement>('[aria-label="Go to page"]').click();
+
+      expect(host.page()).toBe(1);
+    });
+
+    it('should do nothing when the input is empty', () => {
       setup({ totalCount: 100, page: 2 });
 
-      paginator.selectPage();
+      query<HTMLButtonElement>('[aria-label="Go to page"]').click();
 
       expect(host.page()).toBe(2);
     });
 
     it('should submit on Enter', () => {
       setup({ totalCount: 100 });
-      const preventDefault = vi.fn();
-      paginator.pageSelector.set(7);
+      goToPage('7');
 
-      paginator.pageSelectorKeydown({ key: 'Enter', preventDefault } as unknown as KeyboardEvent);
+      pageSelectorInput().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
 
-      expect(preventDefault).toHaveBeenCalled();
       expect(host.page()).toBe(7);
     });
   });
 
-  describe('selectPageSize', () => {
+  describe('rows per page', () => {
     it('should set the size on the signal and reset to the first page', () => {
       setup({ totalCount: 100, page: 3 });
 
-      paginator.selectPageSize(50);
+      changePageSize(50);
 
       expect(host.pageSize()).toBe(50);
       expect(host.page()).toBe(1);
     });
 
-    it('should ignore null', () => {
+    it('should ignore a cleared selection', () => {
       setup({ totalCount: 100, page: 3 });
 
-      paginator.selectPageSize(null);
+      changePageSize(null);
 
       expect(host.pageSize()).toBe(10);
       expect(host.page()).toBe(3);
-    });
-  });
-
-  describe('template', () => {
-    it('should show an ellipsis span where the window has a gap', () => {
-      setup({ totalCount: 1000, page: 50 });
-      const ellipses = fixture.nativeElement.querySelectorAll('nav span[class*="text-gray-400"]');
-      expect(ellipses.length).toBe(2);
     });
   });
 });

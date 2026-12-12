@@ -1,0 +1,99 @@
+<form [formRoot]="filterForm" class="flex flex-col gap-6">
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <hlm-field>
+      <label hlmFieldLabel for="transaction-filters-start-date">From</label>
+      <hlm-date-picker [formField]="filterForm.startDate">
+        <hlm-date-picker-trigger class="w-full" buttonId="transaction-filters-start-date">
+          Any date
+        </hlm-date-picker-trigger>
+      </hlm-date-picker>
+    </hlm-field>
+
+    <hlm-field>
+      <label hlmFieldLabel for="transaction-filters-end-date">To</label>
+      <hlm-date-picker [formField]="filterForm.endDate">
+        <hlm-date-picker-trigger class="w-full" buttonId="transaction-filters-end-date">
+          Any date
+        </hlm-date-picker-trigger>
+      </hlm-date-picker>
+    </hlm-field>
+
+    <hlm-field>
+      <label hlmFieldLabel for="transaction-filters-min-amount">Min amount</label>
+      <input
+        type="number"
+        step="0.01"
+        hlmInput
+        id="transaction-filters-min-amount"
+        [formField]="filterForm.minAmount"
+        placeholder="Any"
+      />
+    </hlm-field>
+
+    <hlm-field>
+      <label hlmFieldLabel for="transaction-filters-max-amount">Max amount</label>
+      <input
+        type="number"
+        step="0.01"
+        hlmInput
+        id="transaction-filters-max-amount"
+        [formField]="filterForm.maxAmount"
+        placeholder="Any"
+      />
+    </hlm-field>
+
+    <hlm-field>
+      <label hlmFieldLabel for="transaction-filters-types">Type</label>
+      <hlm-select-multiple
+        [formField]="filterForm.transactionTypeCodes"
+        [itemToString]="typeItemToString"
+      >
+        <hlm-select-trigger class="w-full" buttonId="transaction-filters-types">
+          <hlm-select-value placeholder="All types" />
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal>
+          @for (option of typeOptions(); track option.value) {
+            <hlm-select-item [value]="option.value">{{ option.label }}</hlm-select-item>
+          }
+        </hlm-select-content>
+      </hlm-select-multiple>
+    </hlm-field>
+
+    <hlm-field>
+      <label hlmFieldLabel for="transaction-filters-categories">Category</label>
+      <hlm-select-multiple
+        [formField]="filterForm.transactionCategoryCodes"
+        [itemToString]="categoryItemToString"
+      >
+        <hlm-select-trigger class="w-full" buttonId="transaction-filters-categories">
+          <hlm-select-value placeholder="All categories" />
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal>
+          @for (option of categoryOptions(); track option.value) {
+            <hlm-select-item [value]="option.value">{{ option.label }}</hlm-select-item>
+          }
+        </hlm-select-content>
+      </hlm-select-multiple>
+    </hlm-field>
+
+    <hlm-field class="sm:col-span-2">
+      <label hlmFieldLabel for="transaction-filters-accounts">Account</label>
+      <hlm-select-multiple [formField]="filterForm.accountIds" [itemToString]="accountItemToString">
+        <hlm-select-trigger class="w-full" buttonId="transaction-filters-accounts">
+          <hlm-select-value placeholder="All accounts" />
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal>
+          @for (option of accountOptions(); track option.value) {
+            <hlm-select-item [value]="option.value">{{ option.label }}</hlm-select-item>
+          }
+        </hlm-select-content>
+      </hlm-select-multiple>
+    </hlm-field>
+  </div>
+
+  <hlm-dialog-footer>
+    <button hlmBtn variant="ghost" type="button" (click)="resetDraft()">Reset</button>
+    <button hlmBtn variant="outline" type="button" (click)="cancelled.emit()">Cancel</button>
+    <button hlmBtn type="submit" [disabled]="filterForm().invalid()">Apply</button>
+  </hlm-dialog-footer>
+</form>
