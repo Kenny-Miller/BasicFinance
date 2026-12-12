@@ -9,6 +9,8 @@ import { TransactionItemSkeleton } from '../transaction-item-skeleton/transactio
   styleUrl: './transactions-list-skeleton.css',
 })
 export class TransactionsListSkeleton {
-  numberOfSkeletons = input<number>(5);
-  skeletons = computed(() => Array.from({ length: this.numberOfSkeletons() }, (_, i) => i));
+  readonly numberOfSkeletons = input<number>(5);
+  protected readonly skeletons = computed(() =>
+    Array.from({ length: this.numberOfSkeletons() }, (_, i) => i),
+  );
 }

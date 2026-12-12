@@ -737,7 +737,7 @@ export type TransactionPeriodSummary = {
     /**
      * Represents the net income for the given period.
      */
-    netFlow?: number;
+    netFlow: number;
 };
 
 /**
@@ -936,9 +936,9 @@ export type GetApiTransactionsData = {
         endDate?: string;
         minAmount?: number;
         maxAmount?: number;
-        transactionTypeCode?: string;
-        transactionCategoryCode?: string;
-        accountId?: string;
+        transactionTypeCodes?: Array<string>;
+        transactionCategoryCodes?: Array<string>;
+        accountIds?: Array<string>;
         search?: string;
     };
     url: '/api/transactions';

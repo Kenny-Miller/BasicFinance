@@ -1,8 +1,10 @@
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { DEFAULT_CURRENCY_CODE, inject, LOCALE_ID } from '@angular/core';
 
 /** Locale- and currency-aware formatters for amounts and UTC dates. */
 export interface Formatters {
+  /** e.g. "1,234.5", matching the `number` pipe; `digits` is a digitsInfo string like '1.0-1'. */
+  decimal(value: number, digits?: string): string;
   /** e.g. "$1,234.56", matching the `currency` pipe. */
   currency(value: number): string;
   /** e.g. "$1.2K", for axis labels. */
@@ -23,6 +25,7 @@ export function injectFormatters(): Formatters {
   const locale = inject(LOCALE_ID);
   const currencyCode = inject(DEFAULT_CURRENCY_CODE);
 
+  const decimalPipe = new DecimalPipe(locale);
   const currencyPipe = new CurrencyPipe(locale, currencyCode);
   const compactFormat = new Intl.NumberFormat(locale, {
     style: 'currency',
@@ -40,6 +43,7 @@ export function injectFormatters(): Formatters {
   });
 
   return {
+    decimal: (value, digits) => decimalPipe.transform(value, digits) ?? '',
     currency: value => currencyPipe.transform(value) ?? '',
     compactCurrency: value => compactFormat.format(value),
     monthShort: date => monthShortFormat.format(date),

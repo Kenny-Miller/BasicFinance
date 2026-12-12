@@ -1,8 +1,6 @@
-<section class="flex flex-col gap-4 p-6" aria-labelledby="net-worth-label">
+<section class="flex flex-col gap-4 p-6">
   <div class="flex items-center justify-between gap-4">
-    <h2 id="net-worth-label" class="text-sm font-semibold text-muted-foreground uppercase">
-      Net worth
-    </h2>
+    <h2 class="text-sm font-semibold text-muted-foreground uppercase">Net worth</h2>
 
     <hlm-toggle-group
       type="single"
@@ -30,7 +28,8 @@
       </span>
       <app-delta-pill
         [amount]="data().networthChange"
-        [percent]="data().networthChangePercentage"
+        [deltaPercent]="data().networthChangePercentage"
+        format="currency"
         goodWhen="up"
       />
     </div>

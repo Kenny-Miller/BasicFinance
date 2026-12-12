@@ -24,9 +24,9 @@ export interface TransactionFilters {
   endDate?: string;
   minAmount?: number;
   maxAmount?: number;
-  transactionTypeCode?: string;
-  transactionCategoryCode?: string;
-  accountId?: string;
+  transactionTypeCodes?: string[];
+  transactionCategoryCodes?: string[];
+  accountIds?: string[];
   search?: string;
 }
 
@@ -49,11 +49,15 @@ function toTransactionsQuery(params: ListTransactionsParams): TransactionsQuery 
     endDate: params.endDate || undefined,
     minAmount: params.minAmount,
     maxAmount: params.maxAmount,
-    transactionTypeCode: params.transactionTypeCode || undefined,
-    transactionCategoryCode: params.transactionCategoryCode || undefined,
-    accountId: params.accountId || undefined,
+    transactionTypeCodes: nonEmpty(params.transactionTypeCodes),
+    transactionCategoryCodes: nonEmpty(params.transactionCategoryCodes),
+    accountIds: nonEmpty(params.accountIds),
     search: params.search || undefined,
   };
+}
+
+function nonEmpty(values: string[] | undefined): string[] | undefined {
+  return values?.length ? values : undefined;
 }
 
 @Injectable({

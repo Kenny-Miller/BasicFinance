@@ -4,7 +4,6 @@ import { TestBed } from '@angular/core/testing';
 import type { ListResult } from '../../core/api/list-result';
 import { Account, AccountClient } from '../../core/data-access/account-client';
 import {
-  DailySummaryResponse,
   Transaction,
   TransactionClient,
   TransactionSummaryResponse,
@@ -28,13 +27,9 @@ describe('TransactionsService', () => {
   let summaryHasValue = signal(false);
   let summaryError = signal<undefined | Error>(undefined);
 
-  let dailyValue = signal<DailySummaryResponse | null>(null);
-  let dailyHasValue = signal(false);
-  let dailyError = signal<undefined | Error>(undefined);
-
   let institutionsLoading = signal(false);
   let institutionsError = signal<null | Error>(null);
-  let refetchCounts = { accounts: 0, transactions: 0, summary: 0, daily: 0, institutions: 0 };
+  let refetchCounts = { accounts: 0, transactions: 0, summary: 0, institutions: 0 };
 
   beforeEach(() => {
     accountsValue = signal(null);
@@ -46,12 +41,9 @@ describe('TransactionsService', () => {
     summaryValue = signal(null);
     summaryHasValue = signal(false);
     summaryError = signal(undefined);
-    dailyValue = signal(null);
-    dailyHasValue = signal(false);
-    dailyError = signal(undefined);
     institutionsLoading = signal(false);
     institutionsError = signal(null);
-    refetchCounts = { accounts: 0, transactions: 0, summary: 0, daily: 0, institutions: 0 };
+    refetchCounts = { accounts: 0, transactions: 0, summary: 0, institutions: 0 };
 
     TestBed.configureTestingModule({
       providers: [
@@ -90,15 +82,6 @@ describe('TransactionsService', () => {
                 return true;
               },
             }),
-            dailyTransactionSummaryResource: () => ({
-              hasValue: () => dailyHasValue(),
-              error: () => dailyError(),
-              value: () => dailyValue(),
-              reload: () => {
-                refetchCounts.daily++;
-                return true;
-              },
-            }),
           },
         },
         {
@@ -130,10 +113,49 @@ describe('TransactionsService', () => {
     expect(service.filters()).toEqual({});
   });
 
-  it('should report loading until any resource has a value', () => {
+  it('should return to page one when the filters change', () => {
+    service.page.set(3);
+
+    service.updateFilters({ accountIds: ['acc-1'] });
+
+    expect(service.page()).toBe(1);
+  });
+
+  function loadAll(): void {
+    accountsValue.set({ page: 1, pageCount: 0, totalCount: 0, pageSize: 100, items: [] });
+    accountsHasValue.set(true);
+    transactionsValue.set({ page: 1, pageCount: 0, totalCount: 0, pageSize: 10, items: [] });
+    transactionsHasValue.set(true);
+    summaryValue.set({
+      currentStart: '',
+      currentEnd: '',
+      previousStart: '',
+      previousEnd: '',
+      currentPeriod: { totalCount: 0, totalSpend: 0, totalIncome: 0, netFlow: 0 },
+      previousPeriod: { totalCount: 0, totalSpend: 0, totalIncome: 0, netFlow: 0 },
+    });
+    summaryHasValue.set(true);
+  }
+
+  it('should report loading until every resource has loaded once', () => {
     expect(service.loading()).toBe(true);
 
+    transactionsValue.set({ page: 1, pageCount: 0, totalCount: 0, pageSize: 10, items: [] });
     transactionsHasValue.set(true);
+
+    expect(service.loading()).toBe(true);
+
+    loadAll();
+
+    expect(service.loading()).toBe(false);
+  });
+
+  it('should not go back to loading when a resource loads new data', () => {
+    loadAll();
+    expect(service.loading()).toBe(false);
+
+    summaryValue.set(null);
+    summaryHasValue.set(false);
 
     expect(service.loading()).toBe(false);
   });
@@ -179,6 +201,7 @@ describe('TransactionsService', () => {
 
     expect(service.data().transactions).toEqual(transactions);
 
+    transactionsValue.set(null);
     transactionsHasValue.set(false);
 
     expect(service.transactionsLoading()).toBe(true);
@@ -194,10 +217,7 @@ describe('TransactionsService', () => {
   });
 
   it('should keep reporting loading while institutions have not loaded', () => {
-    accountsHasValue.set(true);
-    transactionsHasValue.set(true);
-    summaryHasValue.set(true);
-    dailyHasValue.set(true);
+    loadAll();
     institutionsLoading.set(true);
 
     expect(service.loading()).toBe(true);
@@ -208,10 +228,7 @@ describe('TransactionsService', () => {
   });
 
   it('should stop loading when institutions error and the page data is ready', () => {
-    accountsHasValue.set(true);
-    transactionsHasValue.set(true);
-    summaryHasValue.set(true);
-    dailyHasValue.set(true);
+    loadAll();
     institutionsError.set(new Error('no institutions'));
 
     expect(service.loading()).toBe(false);
@@ -271,27 +288,16 @@ describe('TransactionsService', () => {
       currentPeriod: { totalCount: 12, totalSpend: 500, totalIncome: 3000, netFlow: 2500 },
       previousPeriod: { totalCount: 10, totalSpend: 400, totalIncome: 2800, netFlow: 2400 },
     };
-    const daily: DailySummaryResponse = {
-      currentStart: '2026-08-01',
-      currentEnd: '2026-08-31',
-      previousStart: '2026-07-01',
-      previousEnd: '2026-07-31',
-      currentPeriod: [{ date: '2026-08-01', totalSpend: 100, transactionCount: 2 }],
-      previousPeriod: [],
-    };
     accountsValue.set(accounts);
     accountsHasValue.set(true);
     transactionsValue.set(transactions);
     transactionsHasValue.set(true);
     summaryValue.set(summary);
     summaryHasValue.set(true);
-    dailyValue.set(daily);
-    dailyHasValue.set(true);
 
     expect(service.data()).toEqual({
       accounts,
       transactions,
-      dailySummary: daily,
       transactionSummary: summary,
     });
   });
@@ -300,14 +306,6 @@ describe('TransactionsService', () => {
     expect(service.data()).toEqual({
       accounts: { page: 1, pageCount: 0, totalCount: 0, pageSize: 100, items: [] },
       transactions: { page: 1, pageCount: 0, totalCount: 0, pageSize: 10, items: [] },
-      dailySummary: {
-        currentStart: '',
-        currentEnd: '',
-        previousStart: '',
-        previousEnd: '',
-        currentPeriod: [],
-        previousPeriod: [],
-      },
       transactionSummary: {
         currentStart: '',
         currentEnd: '',
@@ -336,7 +334,6 @@ describe('TransactionsService', () => {
       accounts: 1,
       transactions: 1,
       summary: 1,
-      daily: 1,
       institutions: 1,
     });
   });

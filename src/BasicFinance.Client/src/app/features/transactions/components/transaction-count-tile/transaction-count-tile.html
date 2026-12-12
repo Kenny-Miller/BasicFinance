@@ -1,0 +1,16 @@
+<section class="flex flex-col gap-4 p-6">
+  <div class="flex items-center justify-between gap-4">
+    <h2 class="text-sm font-semibold text-muted-foreground uppercase">
+      {{ title() }}
+    </h2>
+    <app-delta-pill [amount]="delta()" format="number" />
+  </div>
+
+  <div class="text-2xl font-light">{{ currentPeriodValue() | number }}</div>
+
+  <div class="flex flex-wrap items-baseline gap-2">
+    <span class="text-sm text-muted-foreground">
+      vs {{ previousPeriodValue() | number }} in {{ previousLabel() }}
+    </span>
+  </div>
+</section>
