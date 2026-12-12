@@ -1,6 +1,10 @@
 <span aria-hidden="true">{{ glyph() }}</span>
 @if (showAmount()) {
-  <span>{{ absAmount() | currency }}</span>
+  @if (format() === 'currency') {
+    <span>{{ absAmount() | currency }}</span>
+  } @else {
+    <span>{{ absAmount() | number }}</span>
+  }
 }
 @if (showAmount() && showPercent()) {
   <span aria-hidden="true">·</span>

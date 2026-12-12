@@ -1,11 +1,7 @@
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, input, LOCALE_ID } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 import { injectFormatters } from '../../format/formatters';
-
-export type DeltaDirection = 'up' | 'down' | 'flat';
-export type DeltaGoodWhen = 'up' | 'down';
-export type DeltaFormat = 'currency' | 'percent' | 'both';
 
 const BASE_CLASSES = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium';
 const PERCENT_DIGITS = '1.0-1';
@@ -26,22 +22,22 @@ const PERCENT_DIGITS = '1.0-1';
   },
 })
 export class DeltaPill {
-  readonly amount = input.required<number>();
-  readonly percent = input<number | null>(null);
-  readonly goodWhen = input<DeltaGoodWhen>('up');
-  readonly format = input<DeltaFormat>('both');
+  private readonly formatters = injectFormatters();
+
+  readonly amount = input<number>();
+  /** Change in percentage points (18.8 means 18.8%); hidden when null. */
+  readonly deltaPercent = input<number | null>();
+  readonly goodWhen = input<'up' | 'down'>();
+  readonly format = input<'currency' | 'number'>('number');
   readonly suffix = input<string>();
 
-  private readonly formatters = injectFormatters();
-  private readonly decimalPipe = new DecimalPipe(inject(LOCALE_ID));
+  readonly showAmount = computed(() => this.amount() !== undefined);
+  readonly showPercent = computed(
+    () => this.deltaPercent() !== undefined && this.deltaPercent() !== null,
+  );
 
-  /** Percent-only pills fall back to the amount when no percent is available. */
-  readonly showAmount = computed(() => this.format() !== 'percent' || this.percent() === null);
-  readonly showPercent = computed(() => this.format() !== 'currency' && this.percent() !== null);
-
-  readonly direction = computed<DeltaDirection>(() => {
-    const percent = this.percent();
-    const value = this.format() === 'percent' && percent !== null ? percent : this.amount();
+  readonly direction = computed<'up' | 'down' | 'flat'>(() => {
+    const value = this.amount() ?? this.deltaPercent() ?? 0;
     if (value > 0) {
       return 'up';
     }
@@ -50,10 +46,11 @@ export class DeltaPill {
 
   readonly tone = computed(() => {
     const direction = this.direction();
-    if (direction === 'flat') {
+    const goodWhen = this.goodWhen();
+    if (goodWhen === undefined || direction === 'flat') {
       return 'text-muted-foreground bg-muted';
     }
-    return direction === this.goodWhen()
+    return direction === goodWhen
       ? 'text-positive bg-positive-tint'
       : 'text-negative bg-negative-tint';
   });
@@ -69,21 +66,24 @@ export class DeltaPill {
     }
   });
 
-  readonly absAmount = computed(() => Math.abs(this.amount()));
-  readonly absPercent = computed(() => Math.abs(this.percent() ?? 0));
+  readonly absAmount = computed(() => Math.abs(this.amount() ?? 0));
+  readonly absPercent = computed(() => Math.abs(this.deltaPercent() ?? 0));
 
   readonly hostClasses = computed(() => `${BASE_CLASSES} ${this.tone()}`);
 
   readonly ariaLabel = computed(() => {
     const parts: string[] = [];
     if (this.showAmount()) {
-      parts.push(this.formatters.currency(this.absAmount()));
+      parts.push(
+        this.format() === 'currency'
+          ? this.formatters.currency(this.absAmount())
+          : this.formatters.decimal(this.absAmount()),
+      );
     }
     if (this.showPercent()) {
-      parts.push(`${this.decimalPipe.transform(this.absPercent(), PERCENT_DIGITS)} percent`);
+      parts.push(`${this.formatters.decimal(this.absPercent(), PERCENT_DIGITS)} percent`);
     }
     const word = this.direction() === 'flat' ? 'no change' : this.direction();
-    const suffix = this.suffix();
-    return `${word} ${parts.join(', ')}${suffix ? ` ${suffix}` : ''}`;
+    return [word, parts.join(', '), this.suffix()].filter(Boolean).join(' ');
   });
 }

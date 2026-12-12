@@ -5,6 +5,7 @@ import { lucideRefreshCw } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import { PageService } from '../../core/page/page.service';
+import { AppPageError } from '../../shared/ui/app-page-error/app-page-error';
 import { AppPageHeader } from '../../shared/ui/app-page-header/app-page-header';
 import { AccountBalanceBreakdownTile } from './components/account-balance-breakdown-tile/account-balance-breakdown-tile';
 import { CashflowTile } from './components/cashflow-tile/cashflow-tile';
@@ -18,6 +19,7 @@ import { HomeService } from './home-service';
   selector: 'app-home',
   imports: [
     AccountBalanceBreakdownTile,
+    AppPageError,
     AppPageHeader,
     CashflowTile,
     HlmButtonImports,
@@ -40,7 +42,7 @@ export class Home {
   readonly data = this.homeService.data;
   readonly error = this.homeService.error;
 
-  retry(): void {
+  reloadPageData(): void {
     this.homeService.refetchAll();
   }
 }

@@ -1,6 +1,6 @@
-<section class="flex flex-col gap-4 p-6" aria-labelledby="spending-label">
+<section class="flex flex-col gap-4 p-6">
   <div class="flex items-center justify-between gap-4">
-    <h2 id="spending-label" class="text-sm font-semibold text-muted-foreground uppercase">
+    <h2 class="text-sm font-semibold text-muted-foreground uppercase">
       Spending · {{ monthName() }}
     </h2>
     <app-delta-pill [amount]="data().spendChange" goodWhen="down" format="currency" />
