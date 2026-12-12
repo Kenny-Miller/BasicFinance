@@ -3,8 +3,11 @@ using BasicFinance.Api.IntegrationTests.Infrastructure.Extensions;
 using BasicFinance.Api.IntegrationTests.Infrastructure.Factories;
 using BasicFinance.Api.IntegrationTests.Infrastructure.Fixtures;
 using BasicFinance.Domain.Queries;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
+using TransactionCategoryEnum = BasicFinance.Infrastructure.Enums.TransactionCategory;
 using TransactionDto = BasicFinance.Api.IntegrationTests.Helpers.TransactionDto;
+using TransactionTypeEnum = BasicFinance.Infrastructure.Enums.TransactionType;
 
 namespace BasicFinance.Api.IntegrationTests.Features.Transactions;
 
@@ -73,13 +76,108 @@ public class ListTransactionsTests : ApiTestFixtureBase
         await DbContext.SeedRangeAsync([tx1, tx2], CancellationToken);
 
         // Act
-        var result = await HttpClient.GetResultAsync<ListResult<TransactionDto>>($"/api/transactions?accountId={account1.AccountId}", CancellationToken);
+        var result = await HttpClient.GetResultAsync<ListResult<TransactionDto>>($"/api/transactions?accountIds={account1.AccountId}", CancellationToken);
 
         // Assert
         Assert.Equal(1, result.TotalCount);
         Assert.Equal(1, result.PageCount);
         Assert.All(result.Items, transaction => Assert.Equal("Account 1", transaction.AccountName));
     }
+
+    [Fact]
+    public async Task ListTransactions_FilterByMultipleAccountIds_ReturnsTransactionsFromEitherAccount()
+    {
+        // Arrange
+        var account1 = AccountFactory.Create(AuthenticatedUserId, accountName: "Account 1");
+        var account2 = AccountFactory.Create(AuthenticatedUserId, accountName: "Account 2");
+        var account3 = AccountFactory.Create(AuthenticatedUserId, accountName: "Account 3");
+        await DbContext.SeedRangeAsync([account1, account2, account3], CancellationToken);
+        var tx1 = TransactionFactory.Create(AuthenticatedUserId, account1.AccountId);
+        var tx2 = TransactionFactory.Create(AuthenticatedUserId, account2.AccountId);
+        var tx3 = TransactionFactory.Create(AuthenticatedUserId, account3.AccountId);
+        await DbContext.SeedRangeAsync([tx1, tx2, tx3], CancellationToken);
+
+        // Act
+        var result = await HttpClient.GetResultAsync<ListResult<TransactionDto>>(
+            $"/api/transactions?accountIds={account1.AccountId}&accountIds={account2.AccountId}",
+            CancellationToken);
+
+        // Assert
+        Assert.Equal(2, result.TotalCount);
+        Assert.DoesNotContain(result.Items, transaction => transaction.AccountName == "Account 3");
+    }
+
+    [Fact]
+    public async Task ListTransactions_FilterByMultipleTransactionTypeCodes_ReturnsMatchingTypes()
+    {
+        // Arrange
+        var account = AccountFactory.Create(AuthenticatedUserId);
+        await DbContext.SeedAsync(account, CancellationToken);
+        var debit = TransactionFactory.Create(AuthenticatedUserId, account.AccountId, transactionType: TransactionTypeEnum.Debit);
+        var credit = TransactionFactory.Create(AuthenticatedUserId, account.AccountId, transactionType: TransactionTypeEnum.Credit);
+        await DbContext.SeedRangeAsync([debit, credit], CancellationToken);
+
+        // Act
+        var debitOnly = await HttpClient.GetResultAsync<ListResult<TransactionDto>>("/api/transactions?transactionTypeCodes=DR", CancellationToken);
+        var both = await HttpClient.GetResultAsync<ListResult<TransactionDto>>("/api/transactions?transactionTypeCodes=DR&transactionTypeCodes=CR", CancellationToken);
+
+        // Assert
+        Assert.Equal(1, debitOnly.TotalCount);
+        Assert.All(debitOnly.Items, transaction => Assert.Equal("Debit", transaction.TransactionTypeName));
+        Assert.Equal(2, both.TotalCount);
+    }
+
+    [Fact]
+    public async Task ListTransactions_FilterByMultipleTransactionCategoryCodes_ReturnsMatchingCategories()
+    {
+        // Arrange
+        var account = AccountFactory.Create(AuthenticatedUserId);
+        await DbContext.SeedAsync(account, CancellationToken);
+        var dining = TransactionFactory.Create(AuthenticatedUserId, account.AccountId, transactionCategory: TransactionCategoryEnum.DiningAndDrinks);
+        var groceries = TransactionFactory.Create(AuthenticatedUserId, account.AccountId, transactionCategory: TransactionCategoryEnum.Groceries);
+        var uncategorized = TransactionFactory.Create(AuthenticatedUserId, account.AccountId, transactionCategory: TransactionCategoryEnum.Uncategorized);
+        await DbContext.SeedRangeAsync([dining, groceries, uncategorized], CancellationToken);
+        var diningCode = await CategoryCodeAsync(TransactionCategoryEnum.DiningAndDrinks);
+        var groceriesCode = await CategoryCodeAsync(TransactionCategoryEnum.Groceries);
+
+        // Act
+        var result = await HttpClient.GetResultAsync<ListResult<TransactionDto>>(
+            $"/api/transactions?transactionCategoryCodes={diningCode}&transactionCategoryCodes={groceriesCode}",
+            CancellationToken);
+
+        // Assert
+        Assert.Equal(2, result.TotalCount);
+        Assert.DoesNotContain(result.Items, transaction => transaction.Id == uncategorized.TransactionId);
+    }
+
+    [Fact]
+    public async Task ListTransactions_FilterByAccountAndCategory_AndsTheFilters()
+    {
+        // Arrange
+        var account1 = AccountFactory.Create(AuthenticatedUserId, accountName: "Account 1");
+        var account2 = AccountFactory.Create(AuthenticatedUserId, accountName: "Account 2");
+        await DbContext.SeedRangeAsync([account1, account2], CancellationToken);
+        var match = TransactionFactory.Create(AuthenticatedUserId, account1.AccountId, transactionCategory: TransactionCategoryEnum.Groceries);
+        var wrongAccount = TransactionFactory.Create(AuthenticatedUserId, account2.AccountId, transactionCategory: TransactionCategoryEnum.Groceries);
+        var wrongCategory = TransactionFactory.Create(AuthenticatedUserId, account1.AccountId, transactionCategory: TransactionCategoryEnum.DiningAndDrinks);
+        await DbContext.SeedRangeAsync([match, wrongAccount, wrongCategory], CancellationToken);
+        var groceriesCode = await CategoryCodeAsync(TransactionCategoryEnum.Groceries);
+
+        // Act
+        var result = await HttpClient.GetResultAsync<ListResult<TransactionDto>>(
+            $"/api/transactions?accountIds={account1.AccountId}&transactionCategoryCodes={groceriesCode}",
+            CancellationToken);
+
+        // Assert
+        var transaction = Assert.Single(result.Items);
+        Assert.Equal(match.TransactionId, transaction.Id);
+    }
+
+    private Task<string> CategoryCodeAsync(TransactionCategoryEnum category) =>
+        DbContext.TransactionCategories
+            .Where(x => x.TransactionCategoryId == (int)category)
+            .Select(x => x.TransactionCategoryCode)
+            .SingleAsync(CancellationToken);
 
     [Fact]
     public async Task ListTransactions_FilterByMinAmount_ReturnsFilteredResults()
