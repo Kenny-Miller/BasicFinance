@@ -29,9 +29,9 @@ namespace BasicFinance.Api.Features.Transactions
         /// <param name="EndDate"></param>
         /// <param name="MinAmount"></param>
         /// <param name="MaxAmount"></param>
-        /// <param name="TransactionTypeCode"></param>
-        /// <param name="TransactionCategoryCode"></param>
-        /// <param name="AccountId"></param>
+        /// <param name="TransactionTypeCodes">Matches any of these transaction type codes.</param>
+        /// <param name="TransactionCategoryCodes">Matches any of these transaction category codes.</param>
+        /// <param name="AccountIds">Matches any of these accounts.</param>
         /// <param name="Search"></param>
         public record Request(
             int? Page,
@@ -42,9 +42,9 @@ namespace BasicFinance.Api.Features.Transactions
             DateTime? EndDate,
             decimal? MinAmount,
             decimal? MaxAmount,
-            string? TransactionTypeCode,
-            string? TransactionCategoryCode,
-            Guid? AccountId,
+            string[]? TransactionTypeCodes,
+            string[]? TransactionCategoryCodes,
+            Guid[]? AccountIds,
             string? Search) : IPagedQuery, ISortedQuery;
 
         /// <summary>
@@ -124,19 +124,19 @@ namespace BasicFinance.Api.Features.Transactions
                 query = query.Where(x => x.Amount <= request.MaxAmount.Value);
             }
 
-            if (!string.IsNullOrEmpty(request.TransactionTypeCode))
+            if (request.TransactionTypeCodes is { Length: > 0 } transactionTypeCodes)
             {
-                query = query.Where(x => x.TransactionType.TransactionTypeCode == request.TransactionTypeCode);
+                query = query.Where(x => transactionTypeCodes.Contains(x.TransactionType.TransactionTypeCode));
             }
 
-            if (!string.IsNullOrEmpty(request.TransactionCategoryCode))
+            if (request.TransactionCategoryCodes is { Length: > 0 } transactionCategoryCodes)
             {
-                query = query.Where(x => x.TransactionCategory.TransactionCategoryCode == request.TransactionCategoryCode);
+                query = query.Where(x => transactionCategoryCodes.Contains(x.TransactionCategory.TransactionCategoryCode));
             }
 
-            if (request.AccountId.HasValue)
+            if (request.AccountIds is { Length: > 0 } accountIds)
             {
-                query = query.Where(x => x.AccountId == request.AccountId.Value);
+                query = query.Where(x => accountIds.Contains(x.AccountId));
             }
 
             if (!string.IsNullOrWhiteSpace(request.Search))
