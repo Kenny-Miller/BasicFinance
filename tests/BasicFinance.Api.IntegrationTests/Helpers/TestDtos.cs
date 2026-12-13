@@ -17,20 +17,28 @@ public record MyInstitutionResponseDto(
     decimal TotalBalance);
 
 public record AccountTypeDto(
-    int Id,
     string Code,
     string Name,
     bool IsLiability);
 
 public record TransactionTypeDto(
-    int Id,
     string Code,
     string Name);
 
 public record TransactionCategoryDto(
-    int Id,
+    string Code,
+    string Name,
+    string TransactionCategoryKindCode);
+
+public record TransactionCategoryKindDto(
     string Code,
     string Name);
+
+public record ReferenceDataDto(
+    List<AccountTypeDto> AccountTypes,
+    List<TransactionTypeDto> TransactionTypes,
+    List<TransactionCategoryDto> TransactionCategories,
+    List<TransactionCategoryKindDto> TransactionCategoryKinds);
 
 public record AccountDto(
     Guid Id,

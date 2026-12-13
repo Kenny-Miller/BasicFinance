@@ -92,11 +92,13 @@ namespace BasicFinance.Api.Features.Spending
                     (category, transaction) => new
                     {
                         CategoryCode = category.TransactionCategoryCode,
+                        IsSpending = category.TransactionCategoryKindId == (int)TransactionCategoryKind.Spending,
                         DebitAmount = transaction != null && transaction.TransactionTypeId == (int)TransactionType.Debit ? transaction.Amount : 0m,
                         CreditAmount = transaction != null && transaction.TransactionTypeId == (int)TransactionType.Credit ? transaction.Amount : 0m
                     })
                 .ToListAsync(cancellationToken);
 
+            // Totals cover every category; only spending categories get a breakdown entry.
             var categorySpend = new Dictionary<string, decimal>();
             var totalSpend = 0m;
             var totalIncome = 0m;
@@ -105,6 +107,11 @@ namespace BasicFinance.Api.Features.Spending
             {
                 totalSpend += row.DebitAmount;
                 totalIncome += row.CreditAmount;
+                if (!row.IsSpending)
+                {
+                    continue;
+                }
+
                 categorySpend.TryGetValue(row.CategoryCode, out var amount);
                 categorySpend[row.CategoryCode] = amount + row.DebitAmount;
             }

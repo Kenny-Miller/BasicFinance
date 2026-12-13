@@ -17,7 +17,7 @@ namespace BasicFinance.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.8")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -254,6 +254,9 @@ namespace BasicFinance.Infrastructure.Migrations
                         .HasMaxLength(25)
                         .HasColumnType("character varying(25)");
 
+                    b.Property<int>("TransactionCategoryKindId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("TransactionCategoryName")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -261,7 +264,41 @@ namespace BasicFinance.Infrastructure.Migrations
 
                     b.HasKey("TransactionCategoryId");
 
+                    b.HasIndex("TransactionCategoryKindId");
+
                     b.ToTable("TransactionCategories");
+                });
+
+            modelBuilder.Entity("BasicFinance.Infrastructure.Entities.TransactionCategoryKind", b =>
+                {
+                    b.Property<int>("TransactionCategoryKindId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("TransactionCategoryKindId"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("SystemCreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("SystemModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TransactionCategoryKindCode")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("character varying(25)");
+
+                    b.Property<string>("TransactionCategoryKindName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("TransactionCategoryKindId");
+
+                    b.ToTable("TransactionCategoryKinds");
                 });
 
             modelBuilder.Entity("BasicFinance.Infrastructure.Entities.TransactionType", b =>
@@ -399,6 +436,17 @@ namespace BasicFinance.Infrastructure.Migrations
                     b.Navigation("TransactionType");
                 });
 
+            modelBuilder.Entity("BasicFinance.Infrastructure.Entities.TransactionCategory", b =>
+                {
+                    b.HasOne("BasicFinance.Infrastructure.Entities.TransactionCategoryKind", "TransactionCategoryKind")
+                        .WithMany("TransactionCategories")
+                        .HasForeignKey("TransactionCategoryKindId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TransactionCategoryKind");
+                });
+
             modelBuilder.Entity("BasicFinance.Infrastructure.Entities.Account", b =>
                 {
                     b.Navigation("Ledger");
@@ -419,6 +467,11 @@ namespace BasicFinance.Infrastructure.Migrations
             modelBuilder.Entity("BasicFinance.Infrastructure.Entities.TransactionCategory", b =>
                 {
                     b.Navigation("Transactions");
+                });
+
+            modelBuilder.Entity("BasicFinance.Infrastructure.Entities.TransactionCategoryKind", b =>
+                {
+                    b.Navigation("TransactionCategories");
                 });
 
             modelBuilder.Entity("BasicFinance.Infrastructure.Entities.TransactionType", b =>

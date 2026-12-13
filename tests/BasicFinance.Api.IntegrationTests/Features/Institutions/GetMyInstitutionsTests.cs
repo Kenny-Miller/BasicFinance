@@ -2,6 +2,7 @@ using BasicFinance.Api.IntegrationTests.Helpers;
 using BasicFinance.Api.IntegrationTests.Infrastructure.Extensions;
 using BasicFinance.Api.IntegrationTests.Infrastructure.Factories;
 using BasicFinance.Api.IntegrationTests.Infrastructure.Fixtures;
+using BasicFinance.Infrastructure.Seeding;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 using MyInstitutionResponseDto = BasicFinance.Api.IntegrationTests.Helpers.MyInstitutionResponseDto;
@@ -10,6 +11,8 @@ namespace BasicFinance.Api.IntegrationTests.Features.Institutions;
 
 public class GetMyInstitutionsTests : ApiTestFixtureBase
 {
+    private static readonly string? WellsFargoLogoUrl = SystemData.Institutions.Single(x => x.Code == "WF").LogoUrl;
+
     public GetMyInstitutionsTests(ApiClassFixture fixture)
         : base(fixture)
     {
@@ -42,7 +45,7 @@ public class GetMyInstitutionsTests : ApiTestFixtureBase
         var wellsFargo = result.Single(i => i.InstitutionId == TestConstants.WellsFargoInstitutionId);
         Assert.Equal("WF", wellsFargo.InstitutionCode);
         Assert.Equal("Wells Fargo", wellsFargo.Name);
-        Assert.Null(wellsFargo.LogoUrl);
+        Assert.Equal(WellsFargoLogoUrl, wellsFargo.LogoUrl);
         Assert.Equal(1, wellsFargo.ActiveAccounts);
         Assert.Equal(latestBalance, wellsFargo.TotalBalance);
         var amex = result.Single(i => i.InstitutionId == amexInstitution.InstitutionId);
@@ -82,7 +85,7 @@ public class GetMyInstitutionsTests : ApiTestFixtureBase
         Assert.Equal(TestConstants.WellsFargoInstitutionId, institution.InstitutionId);
         Assert.Equal("WF", institution.InstitutionCode);
         Assert.Equal("Wells Fargo", institution.Name);
-        Assert.Null(institution.LogoUrl);
+        Assert.Equal(WellsFargoLogoUrl, institution.LogoUrl);
         Assert.Equal(1, institution.ActiveAccounts);
         Assert.Equal(activeBalance, institution.TotalBalance);
     }

@@ -13,35 +13,35 @@ namespace BasicFinance.Infrastructure.Entities
     public class AccountLedger
     {
         /// <summary>
-        /// Gets or sets the unique identifier of the ledger entry.
+        /// Gets or sets the id of the ledger entry.
         /// </summary>
         [Key]
         public Guid AccountLedgerId { get; set; }
 
         /// <summary>
-        /// Gets a value indicating the unique identifier of the associated <see cref="Account"/>.
+        /// Gets the id of the <see cref="Account"/> the entry belongs to.
         /// </summary>
         public Guid AccountId { get; init; }
 
         /// <summary>
-        /// Gets a value indicating the associated <see cref="Account"/> for the ledger entry.
+        /// Gets the <see cref="Account"/> the entry belongs to.
         /// </summary>
         [ForeignKey(nameof(AccountId))]
         public Account Account { get; init; } = null!;
 
         /// <summary>
-        /// Gets a value indicating the balance of the account.
+        /// Gets the balance of the account.
         /// </summary>
         [Precision(18, 2)]
         public decimal Balance { get; init; }
 
         /// <summary>
-        /// Gets a value indicating the date and time the balance reflects account state as of.
+        /// Gets the date and time the balance reflects account state as of.
         /// </summary>
         public DateTimeOffset BalanceRecordedDate { get; init; }
 
         /// <summary>
-        /// Gets a value indicating the date and time the ledger entry was created.
+        /// Gets the date and time the ledger entry was created.
         /// </summary>
         public DateTimeOffset SystemCreatedDate { get; init; } = DateTimeOffset.UtcNow;
 

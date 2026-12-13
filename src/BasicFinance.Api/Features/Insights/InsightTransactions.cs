@@ -1,7 +1,7 @@
 using BasicFinance.Infrastructure;
 using BasicFinance.Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
-using TransactionCategoryEnum = BasicFinance.Infrastructure.Enums.TransactionCategory;
+using TransactionCategoryKindEnum = BasicFinance.Infrastructure.Enums.TransactionCategoryKind;
 
 namespace BasicFinance.Api.Features.Insights;
 
@@ -11,20 +11,18 @@ namespace BasicFinance.Api.Features.Insights;
 internal static class InsightTransactions
 {
     /// <summary>
-    /// Categories that move money between the user's own accounts (or are explicitly ignored). They are neither
+    /// Category kinds that move money between the user's own accounts (or are explicitly ignored). They are neither
     /// income nor spend, and would otherwise be counted twice (once leaving one account, once arriving in another).
     /// </summary>
-    public static readonly int[] ExcludedCategoryIds =
+    public static readonly int[] ExcludedCategoryKindIds =
     [
-        (int)TransactionCategoryEnum.InternalTransfer,
-        (int)TransactionCategoryEnum.SavingsTransfer,
-        (int)TransactionCategoryEnum.CreditCardPayment,
-        (int)TransactionCategoryEnum.Ignore,
+        (int)TransactionCategoryKindEnum.Transfer,
+        (int)TransactionCategoryKindEnum.Ignored,
     ];
 
     /// <summary>
     /// Returns the user's active transactions on active accounts at active institutions, excluding transfer
-    /// categories, optionally limited to a single institution.
+    /// and ignored category kinds, optionally limited to a single institution.
     /// </summary>
     /// <param name="dbContext">Application <see cref="AppDbContext"/>.</param>
     /// <param name="userId">The id of the user who owns the transactions.</param>
@@ -38,5 +36,5 @@ internal static class InsightTransactions
             .Where(t => t.Account.IsActive)
             .Where(t => t.Account.Institution.IsActive)
             .Where(t => !institutionId.HasValue || t.Account.InstitutionId == institutionId.Value)
-            .Where(t => !ExcludedCategoryIds.Contains(t.TransactionCategoryId));
+            .Where(t => !ExcludedCategoryKindIds.Contains(t.TransactionCategory.TransactionCategoryKindId));
 }
