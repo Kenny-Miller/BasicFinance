@@ -108,6 +108,31 @@ public class ListTransactionsTests : ApiTestFixtureBase
     }
 
     [Fact]
+    public async Task ListTransactions_FilterByInstitutionCodes_ReturnsTransactionsAtThoseInstitutions()
+    {
+        // Arrange
+        var wellsFargo = AccountFactory.Create(AuthenticatedUserId, accountName: "Wells Fargo Checking", institutionId: TestConstants.WellsFargoInstitutionId);
+        var chase = AccountFactory.Create(AuthenticatedUserId, accountName: "Chase Checking", institutionId: TestConstants.ChaseInstitutionId);
+        var schwab = AccountFactory.Create(AuthenticatedUserId, accountName: "Schwab Brokerage", institutionId: TestConstants.SchwabInstitutionId);
+        await DbContext.SeedRangeAsync([wellsFargo, chase, schwab], CancellationToken);
+        var tx1 = TransactionFactory.Create(AuthenticatedUserId, wellsFargo.AccountId);
+        var tx2 = TransactionFactory.Create(AuthenticatedUserId, chase.AccountId);
+        var tx3 = TransactionFactory.Create(AuthenticatedUserId, schwab.AccountId);
+        await DbContext.SeedRangeAsync([tx1, tx2, tx3], CancellationToken);
+
+        // Act
+        var result = await HttpClient.GetResultAsync<ListResult<TransactionDto>>(
+            "/api/transactions?institutionCodes=WF&institutionCodes=CHASE",
+            CancellationToken);
+
+        // Assert
+        Assert.Equal(2, result.TotalCount);
+        Assert.Contains(result.Items, transaction => transaction.AccountName == "Wells Fargo Checking");
+        Assert.Contains(result.Items, transaction => transaction.AccountName == "Chase Checking");
+        Assert.DoesNotContain(result.Items, transaction => transaction.AccountName == "Schwab Brokerage");
+    }
+
+    [Fact]
     public async Task ListTransactions_FilterByMultipleTransactionTypeCodes_ReturnsMatchingTypes()
     {
         // Arrange

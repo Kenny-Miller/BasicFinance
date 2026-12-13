@@ -3,27 +3,30 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace BasicFinance.Infrastructure.Entities
 {
+    /// <summary>
+    /// The direction of a transaction, credit or debit. Ids are <see cref="Enums.TransactionType"/> values.
+    /// </summary>
     public class TransactionType : IEntity
     {
         /// <summary>
-        /// Gets or sets a value indicating the id of the transaction type.
+        /// Gets or sets the id of the transaction type, which is its <see cref="Enums.TransactionType"/> value.
         /// </summary>
         [Key]
         public int TransactionTypeId { get; set; }
 
         /// <summary>
-        /// Gets a value indicating the transaction type code.
+        /// Gets or sets the transaction type code.
         /// </summary>
         [Required]
         [MaxLength(25)]
         public required string TransactionTypeCode { get; set; }
 
         /// <summary>
-        /// Gets a value indicating the transaction type name.
+        /// Gets or sets the transaction type name.
         /// </summary>
         [Required]
         [MaxLength(50)]
-        public required string TransactionTypeName { get; init; }
+        public required string TransactionTypeName { get; set; }
 
         /// <inheritdoc />
         public DateTimeOffset SystemCreatedDate { get; init; } = DateTimeOffset.UtcNow;
@@ -35,24 +38,26 @@ namespace BasicFinance.Infrastructure.Entities
         public bool IsActive { get; set; } = true;
 
         /// <summary>
-        /// Navigation collection of <see cref="Transaction"/> entries associated with this transaction type.
+        /// Gets or sets the transactions of this type.
         /// </summary>
         public ICollection<Transaction> Transactions { get; set; } = [];
 
         /// <summary>
         /// Initializes a new instance of the <see cref="TransactionType"/> class.
         /// </summary>
-        /// <param name="accountTypeCode"></param>
-        /// <param name="accountTypeName"></param>
+        /// <param name="transactionType">The transaction type, whose value is used as the id.</param>
+        /// <param name="transactionTypeCode">The transaction type code.</param>
+        /// <param name="transactionTypeName">The transaction type name.</param>
         [SetsRequiredMembers]
-        public TransactionType(string transactionTypeCode, string transactionTypeName)
+        public TransactionType(Enums.TransactionType transactionType, string transactionTypeCode, string transactionTypeName)
         {
+            TransactionTypeId = (int)transactionType;
             TransactionTypeCode = transactionTypeCode;
             TransactionTypeName = transactionTypeName;
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="TransactionType"/> class for use by Entity Framework
+        /// Initializes a new instance of the <see cref="TransactionType"/> class for use by Entity Framework.
         /// </summary>
         private TransactionType()
         {

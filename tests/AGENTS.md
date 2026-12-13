@@ -5,7 +5,7 @@
 | Tool                       | Purpose                                                                      |
 | -------------------------- | ---------------------------------------------------------------------------- |
 | **xUnit**                  | Test framework. All test projects use `xunit` + `xunit.runner.visualstudio`. |
-| **Nsubstitute**            | Mocking library. Used for stubs and verifying interactions.                  |
+| **NSubstitute**            | Mocking library. Used for stubs and verifying interactions.                  |
 | **Microsoft.NET.Test.Sdk** | Test runner / discovery.                                                     |
 | **Testcontainers**         | Real infrastructure (PostgreSQL, RabbitMQ) for integration tests.            |
 
@@ -94,21 +94,22 @@ public void IsPrime_ValuesLessThan2_ReturnsFalse(int value)
 }
 ```
 
-## Mocking with Moq
+## Mocking with NSubstitute
 
 ### Stubs — provide data, not asserted against
 
 ```csharp
-var mockRepo = new Mock<IRepository>();
-mockRepo.Setup(r => r.GetById(1)).Returns(new Entity { Id = 1 });
+var repo = Substitute.For<IRepository>();
+repo.GetById(1).Returns(new Entity { Id = 1 });
 ```
 
 ### Mocks — asserted against to verify interactions
 
 ```csharp
-var mockLogger = new Mock<ILogger>();
-sut.Process(data);
-mockLogger.Verify(l => l.LogWarning(It.IsAny<string>()), Times.Once);
+var client = Substitute.For<IGoogleServiceAccountClient>();
+await sut.ProcessAsync(data, CancellationToken);
+await client.Received(1).GetSubSpreadsheetsAsync(
+    Arg.Any<string>(), Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>());
 ```
 
 ### Helper methods over constructor setup
@@ -147,7 +148,7 @@ BasicFinance.Domain.UnitTests/
 - **Test doubles** — fake implementations of interfaces (`Fake*`)
 - **Test data factories** — methods that create populated domain objects (`*Factory`)
 - **Test entity models** — simple POCOs used as in-memory test data (`Test*`)
-- **Mock builders** — reusable Moq setup helpers
+- **Mock builders** — reusable NSubstitute setup helpers
 
 ### What stays in test files
 
@@ -222,7 +223,7 @@ The auth scheme name remains `"keycloak"` (`ServiceDiscoveryNames.Keycloak`) to 
 
 ### Database isolation
 
-Each test class gets its own PostgreSQL database (`DB_{guid}`). `Respawner` resets the database before each test. `ApiTestFixtureBase` handles DB reset and global data seeding (institutions, categories, etc.).
+Each test class gets its own PostgreSQL database (`DB_{guid}`). `Respawner` resets the database before each test. `ApiTestFixtureBase` handles DB reset and global data seeding: the test spreadsheet, plus the lookup tables and institutions via `SystemData.ApplyAsync` (so the first institution ids follow its list order).
 
 ### Integration test naming
 

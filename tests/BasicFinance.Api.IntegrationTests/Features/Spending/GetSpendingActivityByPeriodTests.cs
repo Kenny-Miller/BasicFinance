@@ -3,6 +3,7 @@ using BasicFinance.Api.IntegrationTests.Infrastructure.Extensions;
 using BasicFinance.Api.IntegrationTests.Infrastructure.Factories;
 using BasicFinance.Api.IntegrationTests.Infrastructure.Fixtures;
 using Xunit;
+using TransactionCategoryEnum = BasicFinance.Infrastructure.Enums.TransactionCategory;
 
 namespace BasicFinance.Api.IntegrationTests.Features.Spending;
 
@@ -69,9 +70,38 @@ public class GetSpendingActivityByPeriodTests : ApiTestFixtureBase
         Assert.Equal(25.00m, result.TotalSpend);
     }
 
+    [Fact]
+    public async Task GetSpendingActivityByPeriod_NonSpendingCategories_AreLeftOutOfTheBreakdown()
+    {
+        // Arrange
+        var account = AccountFactory.Create(AuthenticatedUserId);
+        await DbContext.SeedAsync(account, CancellationToken);
+        var date = new DateTimeOffset(2026, 8, 5, 0, 0, 0, TimeSpan.Zero);
+        var transactions = new[]
+        {
+            TransactionFactory.Create(AuthenticatedUserId, account.AccountId, transactionCategory: TransactionCategoryEnum.Groceries, date: date, amount: 30.00m),
+            TransactionFactory.Create(AuthenticatedUserId, account.AccountId, transactionCategory: TransactionCategoryEnum.InternalTransfer, date: date, amount: 70.00m),
+        };
+        await DbContext.SeedRangeAsync(transactions, CancellationToken);
+
+        // Act
+        var result = await HttpClient.GetResultAsync<SpendingByPeriodDto>($"{Endpoint}?StartDate=2026-08-05&TimePeriod=Monthly", CancellationToken);
+
+        // Assert: totals still cover every category, but only spending categories get a breakdown entry.
+        Assert.Equal(100.00m, result.TotalSpend);
+        Assert.Equal(30.00m, result.SpendingActivityByCategory["GROCERIES"].Amount);
+        Assert.Contains("UNC", result.SpendingActivityByCategory.Keys);
+        Assert.DoesNotContain("TRANSFER", result.SpendingActivityByCategory.Keys);
+        Assert.DoesNotContain("INCOME", result.SpendingActivityByCategory.Keys);
+        Assert.DoesNotContain("IGNORE", result.SpendingActivityByCategory.Keys);
+    }
+
     private sealed record SpendingByPeriodDto(
         DateTime PeriodStartDate,
         DateTime PeriodEndDate,
         decimal TotalSpend,
-        decimal TotalIncome);
+        decimal TotalIncome,
+        Dictionary<string, SpendingActivityDto> SpendingActivityByCategory);
+
+    private sealed record SpendingActivityDto(decimal Amount, double PercentOfSpend);
 }

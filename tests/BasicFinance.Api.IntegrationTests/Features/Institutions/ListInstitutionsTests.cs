@@ -3,6 +3,7 @@ using BasicFinance.Api.IntegrationTests.Infrastructure.Extensions;
 using BasicFinance.Api.IntegrationTests.Infrastructure.Factories;
 using BasicFinance.Api.IntegrationTests.Infrastructure.Fixtures;
 using BasicFinance.Domain.Queries;
+using BasicFinance.Infrastructure.Seeding;
 using Xunit;
 using InstitutionDto = BasicFinance.Api.IntegrationTests.Helpers.InstitutionDto;
 
@@ -28,9 +29,9 @@ public class ListInstitutionsTests : ApiTestFixtureBase
         // Assert
         Assert.Equal(1, result.Page);
         Assert.Equal(QueryConstants.DefaultPageSize, result.PageSize);
-        Assert.Equal(4, result.TotalCount);
+        Assert.Equal(SystemData.Institutions.Count + 1, result.TotalCount);
         Assert.Equal(1, result.PageCount);
-        Assert.Equal(4, result.Items.Count());
+        Assert.Equal(SystemData.Institutions.Count + 1, result.Items.Count());
         Assert.Contains(result.Items, i => i.Name == "Test Institution");
     }
 
@@ -47,8 +48,8 @@ public class ListInstitutionsTests : ApiTestFixtureBase
         // Assert
         Assert.Equal(1, result.Page);
         Assert.Equal(2, result.PageSize);
-        Assert.Equal(4, result.TotalCount);
-        Assert.Equal(2, result.PageCount);
+        Assert.Equal(SystemData.Institutions.Count + 1, result.TotalCount);
+        Assert.Equal((SystemData.Institutions.Count + 2) / 2, result.PageCount);
         Assert.Equal(2, result.Items.Count());
     }
 
@@ -64,7 +65,7 @@ public class ListInstitutionsTests : ApiTestFixtureBase
         var result = await HttpClient.GetResultAsync<ListResult<InstitutionDto>>("/api/institutions?sortField=Name&sortDirection=Asc", CancellationToken);
 
         // Assert
-        Assert.Equal(5, result.TotalCount);
+        Assert.Equal(SystemData.Institutions.Count + 2, result.TotalCount);
         var names = result.Items.Select(i => i.Name).ToList();
         Assert.Equal("Alpha Bank", names[0]);
     }
@@ -81,7 +82,7 @@ public class ListInstitutionsTests : ApiTestFixtureBase
         var result = await HttpClient.GetResultAsync<ListResult<InstitutionDto>>("/api/institutions?sortField=Name&sortDirection=Desc", CancellationToken);
 
         // Assert
-        Assert.Equal(5, result.TotalCount);
+        Assert.Equal(SystemData.Institutions.Count + 2, result.TotalCount);
         var names = result.Items.Select(i => i.Name).ToList();
         Assert.Equal("Zebra Bank", names[0]);
     }

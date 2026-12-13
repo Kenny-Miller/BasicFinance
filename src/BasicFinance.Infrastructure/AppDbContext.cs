@@ -12,6 +12,7 @@ namespace BasicFinance.Infrastructure
         public DbSet<AccountLedger> AccountLedgers { get; init; } = null!;
         public DbSet<Transaction> Transactions { get; init; } = null!;
         public DbSet<TransactionCategory> TransactionCategories { get; init; } = null!;
+        public DbSet<TransactionCategoryKind> TransactionCategoryKinds { get; init; } = null!;
         public DbSet<TransactionType> TransactionTypes { get; init; } = null!;
         public DbSet<Institution> Institutions { get; init; } = null!;
 
@@ -42,6 +43,12 @@ namespace BasicFinance.Infrastructure
             modelBuilder.Entity<AccountLedger>()
                 .HasIndex(l => new { l.AccountId, l.BalanceRecordedDate })
                 .IsDescending(false, true);
+
+            modelBuilder.Entity<TransactionCategory>()
+                .HasOne(c => c.TransactionCategoryKind)
+                .WithMany(k => k.TransactionCategories)
+                .HasForeignKey(c => c.TransactionCategoryKindId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

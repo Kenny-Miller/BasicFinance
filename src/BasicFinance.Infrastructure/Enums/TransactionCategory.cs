@@ -1,5 +1,8 @@
 ﻿namespace BasicFinance.Infrastructure.Enums
 {
+    /// <summary>
+    /// The categories a transaction can be filed under. Values are the ids of the <see cref="Entities.TransactionCategory"/> rows.
+    /// </summary>
     public enum TransactionCategory
     {
         Uncategorized = 1,

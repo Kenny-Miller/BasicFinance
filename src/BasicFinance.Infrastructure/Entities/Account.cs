@@ -4,76 +4,79 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace BasicFinance.Infrastructure.Entities
 {
+    /// <summary>
+    /// A user's account at an institution, synced from a <see cref="UserGoogleSpreadsheet"/>.
+    /// </summary>
     public class Account : IEntity
     {
         /// <summary>
-        /// Gets or sets a value indicating the unique identifier of the account.
+        /// Gets or sets the id of the account.
         /// </summary>
         [Key]
         public Guid AccountId { get; set; }
 
         /// <summary>
-        /// Gets a value indicating the unique identifier of the associated <see cref="UserGoogleSpreadsheet"/>.
+        /// Gets the id of the <see cref="UserGoogleSpreadsheet"/> the account is synced from.
         /// </summary>
         public Guid UserGoogleSpreadsheetId { get; init; }
 
         /// <summary>
-        /// Gets a value indicating the associated <see cref="UserGoogleSpreadsheet"/> for the account.
+        /// Gets the <see cref="UserGoogleSpreadsheet"/> the account is synced from.
         /// </summary>
         [ForeignKey(nameof(UserGoogleSpreadsheetId))]
         public UserGoogleSpreadsheet UserGoogleSpreadsheet { get; init; } = null!;
 
         /// <summary>
-        /// Gets or sets a value indicating the assocaited <see cref="AccountType"/> for the account.
+        /// Gets or sets the <see cref="AccountType"/> of the account.
         /// </summary>
         [ForeignKey(nameof(AccountTypeId))]
         public AccountType AccountType { get; set; } = null!;
 
         /// <summary>
-        /// Gets or sets a value indicating the unique indentifier of the associated <see cref="AccountType"/>.
+        /// Gets or sets the id of the account's <see cref="AccountType"/>.
         /// </summary>
         public int AccountTypeId { get; set; }
 
         /// <summary>
-        /// Gets a value indicating the unique identifier of the user who owns the account.
+        /// Gets the id of the user who owns the account.
         /// </summary>
         [Required]
         [MaxLength(36)]
         public required string UserId { get; init; }
 
         /// <summary>
-        /// Gets a value indicating the name of the account (e.g., "Checking Account", "Savings Account").
+        /// Gets the name of the account, such as "Everyday Checking".
         /// </summary>
         [Required]
         [MaxLength(255)]
         public required string AccountName { get; init; }
 
         /// <summary>
-        /// Gets a value indicating the currency of the account balance (e.g., "USD", "EUR").
+        /// Gets the currency code of the account balance, such as "USD".
         /// </summary>
         [Required]
         [MaxLength(10)]
         public required string Currency { get; init; }
 
         /// <summary>
-        /// Gets a value indicating any additional notes or information about the account.
+        /// Gets the notes about the account.
         /// </summary>
         [MaxLength(255)]
         public string? Notes { get; init; }
 
         /// <summary>
-        /// Gets a value indicating the unique identifier of the financial institution associated with the account.
+        /// Gets the id of the <see cref="Institution"/> that holds the account.
         /// </summary>
         public int InstitutionId { get; init; }
 
         /// <summary>
-        /// Gets a value indicating the financial institution associated with the account.
+        /// Gets the <see cref="Institution"/> that holds the account.
         /// </summary>
         [ForeignKey(nameof(InstitutionId))]
         public Institution Institution { get; init; } = null!;
 
         /// <summary>
-        /// Gets a value indicating the unique identifier of the financial account associated with the account.
+        /// Gets the id of the financial account this account maps to.
         /// </summary>
         public Guid FinancialAccountId { get; init; }
 
@@ -87,26 +90,26 @@ namespace BasicFinance.Infrastructure.Entities
         public bool IsActive { get; set; } = true;
 
         /// <summary>
-        /// Navigation collection of <see cref="AccountLedger"/> entries associated with this account.
+        /// Gets or sets the balance entries of the account.
         /// </summary>
         public ICollection<AccountLedger> Ledger { get; set; } = [];
 
         /// <summary>
-        /// Navigation collection of <see cref="Transaction"/> entries associated with this account.
+        /// Gets or sets the transactions on the account.
         /// </summary>
         public ICollection<Transaction> Transactions { get; set; } = [];
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Account"/> class.
         /// </summary>
-        /// <param name="userGoogleSpreadsheetId"></param>
-        /// <param name="accountType"></param>
-        /// <param name="userId"></param>
-        /// <param name="accountName"></param>
-        /// <param name="currency"></param>
-        /// <param name="notes"></param>
-        /// <param name="institutionId"></param>
-        /// <param name="financialAccountId"></param>
+        /// <param name="userGoogleSpreadsheetId">The id of the spreadsheet the account is synced from.</param>
+        /// <param name="accountType">The type of the account.</param>
+        /// <param name="userId">The id of the user who owns the account.</param>
+        /// <param name="accountName">The name of the account.</param>
+        /// <param name="currency">The currency code of the account balance.</param>
+        /// <param name="notes">Notes about the account.</param>
+        /// <param name="institutionId">The id of the institution that holds the account.</param>
+        /// <param name="financialAccountId">The id of the financial account this account maps to.</param>
         /// <param name="openingBalance">The balance recorded when the account was created.</param>
         /// <param name="openingBalanceRecordedDate">The date the opening balance was recorded.</param>
         [SetsRequiredMembers]
