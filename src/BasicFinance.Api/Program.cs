@@ -28,7 +28,11 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
-builder.Services.AddOpenApi(options => options.AddOperationTransformer<CamelCaseQueryParameterTransformer>());
+builder.Services.AddOpenApi(options =>
+{
+    options.AddOperationTransformer<CamelCaseQueryParameterTransformer>();
+    options.AddSchemaTransformer<ComputedPropertyRequiredTransformer>();
+});
 builder.Services.AddAuthorization();
 builder.Services.AddAuthentication()
     .AddKeycloakJwtBearer(ServiceDiscoveryNames.Keycloak, realm: "basic-hub", options =>

@@ -5,6 +5,7 @@ using BasicFinance.Api.IntegrationTests.Infrastructure.Fixtures;
 using BasicFinance.Domain.Queries;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
+using AccountTypeEnum = BasicFinance.Infrastructure.Enums.AccountType;
 using TransactionCategoryEnum = BasicFinance.Infrastructure.Enums.TransactionCategory;
 using TransactionDto = BasicFinance.Api.IntegrationTests.Helpers.TransactionDto;
 using TransactionTypeEnum = BasicFinance.Infrastructure.Enums.TransactionType;
@@ -130,6 +131,34 @@ public class ListTransactionsTests : ApiTestFixtureBase
         Assert.Contains(result.Items, transaction => transaction.AccountName == "Wells Fargo Checking");
         Assert.Contains(result.Items, transaction => transaction.AccountName == "Chase Checking");
         Assert.DoesNotContain(result.Items, transaction => transaction.AccountName == "Schwab Brokerage");
+    }
+
+    [Fact]
+    public async Task ListTransactions_FilterByAccountTypeCodes_ReturnsTransactionsOnAccountsOfThoseTypes()
+    {
+        // Arrange
+        var checking = AccountFactory.Create(AuthenticatedUserId, accountName: "Checking", accountType: AccountTypeEnum.Checking);
+        var savings = AccountFactory.Create(AuthenticatedUserId, accountName: "Savings", accountType: AccountTypeEnum.Savings);
+        var creditCard = AccountFactory.Create(AuthenticatedUserId, accountName: "Credit Card", accountType: AccountTypeEnum.CreditCard);
+        await DbContext.SeedRangeAsync([checking, savings, creditCard], CancellationToken);
+        var tx1 = TransactionFactory.Create(AuthenticatedUserId, checking.AccountId);
+        var tx2 = TransactionFactory.Create(AuthenticatedUserId, savings.AccountId);
+        var tx3 = TransactionFactory.Create(AuthenticatedUserId, creditCard.AccountId);
+        await DbContext.SeedRangeAsync([tx1, tx2, tx3], CancellationToken);
+
+        // Act
+        var result = await HttpClient.GetResultAsync<ListResult<TransactionDto>>(
+            "/api/transactions?accountTypeCodes=CHK&accountTypeCodes=SAV",
+            CancellationToken);
+
+        // Assert
+        Assert.Equal(1, result.Page);
+        Assert.Equal(QueryConstants.DefaultPageSize, result.PageSize);
+        Assert.Equal(2, result.TotalCount);
+        Assert.Equal(1, result.PageCount);
+        Assert.Contains(result.Items, transaction => transaction.AccountName == "Checking");
+        Assert.Contains(result.Items, transaction => transaction.AccountName == "Savings");
+        Assert.DoesNotContain(result.Items, transaction => transaction.AccountName == "Credit Card");
     }
 
     [Fact]

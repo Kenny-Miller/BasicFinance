@@ -24,8 +24,8 @@ public static class GetCashflowOverTime
     /// <see cref="LookbackRange.All"/> starts at the month of the earliest matching transaction.
     /// </param>
     /// <param name="AsOf">Any day within the last month of the timeline. Defaults to today; later days are treated as today.</param>
-    /// <param name="InstitutionId">Optionally limits the cash flow to accounts at a single institution.</param>
-    public record GetCashflowOverTimeRequest(LookbackRange Range, DateTime? AsOf, int? InstitutionId);
+    /// <param name="InstitutionCode">Optionally limits the cash flow to accounts at the institution with this code.</param>
+    public record GetCashflowOverTimeRequest(LookbackRange Range, DateTime? AsOf, string? InstitutionCode);
 
     /// <summary>
     /// Response Dto for the <see cref="GetCashflowOverTime"/> endpoint.
@@ -76,7 +76,7 @@ public static class GetCashflowOverTime
         CancellationToken cancellationToken)
     {
         var anchor = InsightDates.Resolve(request.AsOf, timeProvider);
-        var transactions = InsightTransactions.ForUser(dbContext, user.Id, request.InstitutionId);
+        var transactions = InsightTransactions.ForUser(dbContext, user.Id, request.InstitutionCode);
 
         // The earliest transaction is where an unbounded (All) window starts, and tells whether an older page exists.
         var earliestTransaction = await transactions.MinAsync(t => (DateTimeOffset?)t.Date, cancellationToken);

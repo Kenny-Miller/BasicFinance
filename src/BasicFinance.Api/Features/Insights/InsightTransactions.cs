@@ -26,15 +26,15 @@ internal static class InsightTransactions
     /// </summary>
     /// <param name="dbContext">Application <see cref="AppDbContext"/>.</param>
     /// <param name="userId">The id of the user who owns the transactions.</param>
-    /// <param name="institutionId">Optionally limits the transactions to accounts at a single institution.</param>
+    /// <param name="institutionCode">Optionally limits the transactions to accounts at the institution with this code.</param>
     /// <returns>An untracked, filterable query of the matching transactions.</returns>
-    public static IQueryable<Transaction> ForUser(AppDbContext dbContext, string userId, int? institutionId) =>
+    public static IQueryable<Transaction> ForUser(AppDbContext dbContext, string userId, string? institutionCode) =>
         dbContext.Transactions
             .AsNoTracking()
             .Where(t => t.UserId == userId)
             .Where(t => t.IsActive)
             .Where(t => t.Account.IsActive)
             .Where(t => t.Account.Institution.IsActive)
-            .Where(t => !institutionId.HasValue || t.Account.InstitutionId == institutionId.Value)
+            .Where(t => institutionCode == null || t.Account.Institution.InstitutionCode == institutionCode)
             .Where(t => !ExcludedCategoryKindIds.Contains(t.TransactionCategory.TransactionCategoryKindId));
 }

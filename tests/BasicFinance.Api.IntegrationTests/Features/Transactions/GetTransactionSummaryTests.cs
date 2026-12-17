@@ -178,7 +178,7 @@ public class GetTransactionSummaryTests : ApiTestFixtureBase
         await DbContext.SeedRangeAsync(transactions, CancellationToken);
 
         // Act
-        var result = await HttpClient.GetResultAsync<TransactionSummaryResponseDto>($"/api/transactions/summary?recordedDate=2026-08-05&institutionId={TestConstants.ChaseInstitutionId}", CancellationToken);
+        var result = await HttpClient.GetResultAsync<TransactionSummaryResponseDto>($"/api/transactions/summary?recordedDate=2026-08-05&institutionCode={TestConstants.ChaseInstitutionCode}", CancellationToken);
 
         // Assert
         Assert.Equal(1, result.CurrentPeriod.TotalCount);
@@ -190,7 +190,7 @@ public class GetTransactionSummaryTests : ApiTestFixtureBase
     public async Task GetTransactionSummary_InstitutionWithNoAccounts_ReturnsZeroedAggregates()
     {
         // Arrange
-        var parameters = $"recordedDate=2026-08-05&institutionId={TestConstants.NonExistentInstitutionId}";
+        var parameters = $"recordedDate=2026-08-05&institutionCode={TestConstants.NonExistentInstitutionCode}";
 
         // Act
         var result = await HttpClient.GetResultAsync<TransactionSummaryResponseDto>($"/api/transactions/summary?{parameters}", CancellationToken);
@@ -222,7 +222,7 @@ public class GetTransactionSummaryTests : ApiTestFixtureBase
         await DbContext.SeedRangeAsync(transactions, CancellationToken);
 
         // Act
-        var result = await HttpClient.GetResultAsync<TransactionSummaryResponseDto>($"/api/transactions/summary?recordedDate=2026-08-05&institutionId={TestConstants.WellsFargoInstitutionId}", CancellationToken);
+        var result = await HttpClient.GetResultAsync<TransactionSummaryResponseDto>($"/api/transactions/summary?recordedDate=2026-08-05&institutionCode={TestConstants.WellsFargoInstitutionCode}", CancellationToken);
 
         // Assert
         Assert.Equal(1, result.CurrentPeriod.TotalCount);
@@ -243,7 +243,7 @@ public class GetTransactionSummaryTests : ApiTestFixtureBase
         await DbContext.SeedAsync(transaction, CancellationToken);
 
         // Act
-        var result = await HttpClient.GetResultAsync<TransactionSummaryResponseDto>($"/api/transactions/summary?recordedDate=2026-08-05&institutionId={inactiveInstitution.InstitutionId}", CancellationToken);
+        var result = await HttpClient.GetResultAsync<TransactionSummaryResponseDto>($"/api/transactions/summary?recordedDate=2026-08-05&institutionCode={inactiveInstitution.InstitutionCode}", CancellationToken);
 
         // Assert
         Assert.Equal(0, result.CurrentPeriod.TotalCount);

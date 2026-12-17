@@ -107,7 +107,7 @@ public class ListAccountsTests : ApiTestFixtureBase
         await DbContext.SeedRangeAsync([wfAccount, chaseAccount], CancellationToken);
 
         // Act
-        var result = await HttpClient.GetResultAsync<ListResult<AccountDto>>("/api/accounts?institution=Wells+Fargo", CancellationToken);
+        var result = await HttpClient.GetResultAsync<ListResult<AccountDto>>($"/api/accounts?institutionCode={TestConstants.WellsFargoInstitutionCode}", CancellationToken);
 
         // Assert
         Assert.Equal(1, result.TotalCount);
@@ -125,7 +125,7 @@ public class ListAccountsTests : ApiTestFixtureBase
         await DbContext.SeedRangeAsync([matchingAccount, otherInstitutionAccount, otherTypeAccount], CancellationToken);
 
         // Act
-        var result = await HttpClient.GetResultAsync<ListResult<AccountDto>>("/api/accounts?accountTypeCode=CHK&institution=Wells+Fargo", CancellationToken);
+        var result = await HttpClient.GetResultAsync<ListResult<AccountDto>>($"/api/accounts?accountTypeCode=CHK&institutionCode={TestConstants.WellsFargoInstitutionCode}", CancellationToken);
 
         // Assert
         Assert.Equal(1, result.Page);

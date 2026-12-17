@@ -32,6 +32,7 @@ namespace BasicFinance.Api.Features.Transactions
         /// <param name="TransactionTypeCodes">Matches any of these transaction type codes.</param>
         /// <param name="TransactionCategoryCodes">Matches any of these transaction category codes.</param>
         /// <param name="AccountIds">Matches any of these accounts.</param>
+        /// <param name="AccountTypeCodes">Matches transactions on accounts of any of these account types.</param>
         /// <param name="InstitutionCodes">Matches transactions on accounts at any of these institutions.</param>
         /// <param name="Search">Matches transactions whose description contains this text, ignoring case.</param>
         public record Request(
@@ -46,6 +47,7 @@ namespace BasicFinance.Api.Features.Transactions
             string[]? TransactionTypeCodes,
             string[]? TransactionCategoryCodes,
             Guid[]? AccountIds,
+            string[]? AccountTypeCodes,
             string[]? InstitutionCodes,
             string? Search) : IPagedQuery, ISortedQuery;
 
@@ -139,6 +141,11 @@ namespace BasicFinance.Api.Features.Transactions
             if (request.AccountIds is { Length: > 0 } accountIds)
             {
                 query = query.Where(x => accountIds.Contains(x.AccountId));
+            }
+
+            if (request.AccountTypeCodes is { Length: > 0 } accountTypeCodes)
+            {
+                query = query.Where(x => accountTypeCodes.Contains(x.Account.AccountType.AccountTypeCode));
             }
 
             if (request.InstitutionCodes is { Length: > 0 } institutionCodes)

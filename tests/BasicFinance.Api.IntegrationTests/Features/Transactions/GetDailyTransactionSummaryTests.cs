@@ -165,7 +165,7 @@ public class GetDailyTransactionSummaryTests : ApiTestFixtureBase
         await DbContext.SeedRangeAsync(transactions, CancellationToken);
 
         // Act
-        var result = await HttpClient.GetResultAsync<DailySummaryResponseDto>($"/api/transactions/daily-summary?recordedDate=2026-08-05&institutionId={TestConstants.ChaseInstitutionId}", CancellationToken);
+        var result = await HttpClient.GetResultAsync<DailySummaryResponseDto>($"/api/transactions/daily-summary?recordedDate=2026-08-05&institutionCode={TestConstants.ChaseInstitutionCode}", CancellationToken);
 
         // Assert
         Assert.Equal(31, result.CurrentPeriod.Count);
@@ -178,7 +178,7 @@ public class GetDailyTransactionSummaryTests : ApiTestFixtureBase
     public async Task GetDailyTransactionSummary_InstitutionWithNoAccounts_ReturnsZeroedDailyPoints()
     {
         // Arrange
-        var parameters = $"recordedDate=2026-08-05&timePeriod=Weekly&institutionId={TestConstants.NonExistentInstitutionId}";
+        var parameters = $"recordedDate=2026-08-05&timePeriod=Weekly&institutionCode={TestConstants.NonExistentInstitutionCode}";
 
         // Act
         var result = await HttpClient.GetResultAsync<DailySummaryResponseDto>($"/api/transactions/daily-summary?{parameters}", CancellationToken);
@@ -214,7 +214,7 @@ public class GetDailyTransactionSummaryTests : ApiTestFixtureBase
         await DbContext.SeedRangeAsync(transactions, CancellationToken);
 
         // Act
-        var result = await HttpClient.GetResultAsync<DailySummaryResponseDto>($"/api/transactions/daily-summary?recordedDate=2026-08-05&institutionId={TestConstants.WellsFargoInstitutionId}", CancellationToken);
+        var result = await HttpClient.GetResultAsync<DailySummaryResponseDto>($"/api/transactions/daily-summary?recordedDate=2026-08-05&institutionCode={TestConstants.WellsFargoInstitutionCode}", CancellationToken);
 
         // Assert
         Assert.Equal(100.00m, result.CurrentPeriod[4].TotalSpend);
@@ -235,7 +235,7 @@ public class GetDailyTransactionSummaryTests : ApiTestFixtureBase
         await DbContext.SeedAsync(transaction, CancellationToken);
 
         // Act
-        var result = await HttpClient.GetResultAsync<DailySummaryResponseDto>($"/api/transactions/daily-summary?recordedDate=2026-08-05&institutionId={inactiveInstitution.InstitutionId}", CancellationToken);
+        var result = await HttpClient.GetResultAsync<DailySummaryResponseDto>($"/api/transactions/daily-summary?recordedDate=2026-08-05&institutionCode={inactiveInstitution.InstitutionCode}", CancellationToken);
 
         // Assert
         Assert.Equal(0m, result.CurrentPeriod[4].TotalSpend);

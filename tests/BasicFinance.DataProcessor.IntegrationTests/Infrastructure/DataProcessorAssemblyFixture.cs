@@ -20,23 +20,28 @@ public sealed class DataProcessorAssemblyFixture : IAsyncLifetime
     /// <summary>
     /// Gets a shared instance of the assembly wide PostgreSQL container for the running integration tests.
     /// </summary>
-    private readonly PostgreSqlContainer _postgreSQL = new PostgreSqlBuilder("postgres:17-alpine").Build();
+    private readonly PostgreSqlContainer _postgreSQL = new PostgreSqlBuilder("postgres:17-alpine")
+        .Build();
 
     /// <summary>
     /// Gets a shared instance of the assembly wide RabbitMQ container for the running integration tests.
     /// </summary>
-    private readonly RabbitMqContainer _rabbitMq = new RabbitMqBuilder("rabbitmq:3-management-alpine").Build();
+    private readonly RabbitMqContainer _rabbitMq = new RabbitMqBuilder("rabbitmq:4-alpine")
+        .Build();
 
     /// <inheritdoc/>
     public async ValueTask InitializeAsync()
     {
-        await Task.WhenAll(_postgreSQL.StartAsync(), _rabbitMq.StartAsync());
+        await Task.WhenAll(
+            _postgreSQL.StartAsync(),
+            _rabbitMq.StartAsync());
     }
 
     /// <inheritdoc/>
     public async ValueTask DisposeAsync()
     {
-        await _postgreSQL.DisposeAsync();
-        await _rabbitMq.DisposeAsync();
+        await Task.WhenAll(
+         _postgreSQL.DisposeAsync().AsTask(),
+         _rabbitMq.DisposeAsync().AsTask());
     }
 }

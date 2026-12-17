@@ -154,7 +154,7 @@ public class GetSpendingOverTimeTests : ApiTestFixtureBase
             CancellationToken);
 
         // Act
-        var result = await HttpClient.GetResultAsync<InsightsSpendingOverTimeResponseDto>($"{Endpoint}?{MonthlyQuery}&institutionId={TestConstants.ChaseInstitutionId}", CancellationToken);
+        var result = await HttpClient.GetResultAsync<InsightsSpendingOverTimeResponseDto>($"{Endpoint}?{MonthlyQuery}&institutionCode={TestConstants.ChaseInstitutionCode}", CancellationToken);
 
         // Assert
         Assert.Equal(7m, result.TotalSpend);
