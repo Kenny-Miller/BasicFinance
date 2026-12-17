@@ -23,12 +23,12 @@ namespace BasicFinance.Api.Features.Transactions
         /// <param name="RecordedDate">The anchor date used to resolve period boundaries. Falls back to the current date when absent.</param>
         /// <param name="TimePeriod">The period mode. Falls back to <see cref="TimePeriod.Monthly"/> when absent or unrecognized.</param>
         /// <param name="AccountId">Optional account id to restrict the summary to.</param>
-        /// <param name="InstitutionId">Optional institution id to restrict the summary to the user's active accounts at the institution.</param>
+        /// <param name="InstitutionCode">Optional institution code to restrict the summary to the user's active accounts at the institution.</param>
         public record Request(
             DateTimeOffset? RecordedDate = null,
             TimePeriod? TimePeriod = null,
             Guid? AccountId = null,
-            int? InstitutionId = null);
+            string? InstitutionCode = null);
 
         /// <summary>
         /// Response Dto for the <see cref="GetTransactionSummary"/> endpoint.
@@ -102,10 +102,10 @@ namespace BasicFinance.Api.Features.Transactions
                 baseQuery = baseQuery.Where(x => x.AccountId == accountId);
             }
 
-            if (request.InstitutionId is { } institutionId)
+            if (request.InstitutionCode is { } institutionCode)
             {
                 baseQuery = baseQuery
-                    .Where(x => x.Account.InstitutionId == institutionId)
+                    .Where(x => x.Account.Institution.InstitutionCode == institutionCode)
                     .Where(x => x.Account.IsActive)
                     .Where(x => x.Account.Institution.IsActive);
             }

@@ -213,7 +213,7 @@ public class GetAccountBalancesByAccountTests : ApiTestFixtureBase
         await DbContext.SeedRangeAsync([wellsFargoChecking, chaseSavings], CancellationToken);
 
         // Act
-        var result = await GetAccountsAsync($"{MonthlyQuery}&institutionId={TestConstants.ChaseInstitutionId}");
+        var result = await GetAccountsAsync($"{MonthlyQuery}&institutionCode={TestConstants.ChaseInstitutionCode}");
 
         // Assert
         var account = Assert.Single(result);

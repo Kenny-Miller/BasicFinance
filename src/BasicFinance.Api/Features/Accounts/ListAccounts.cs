@@ -26,14 +26,14 @@ namespace BasicFinance.Api.Features.Accounts
         /// <param name="SortField">The field to sort by. Unknown values fall back to the account name.</param>
         /// <param name="SortDirection">The sort direction ('asc' or 'desc'). Defaults to ascending.</param>
         /// <param name="AccountTypeCode">Optional filter: the account type code (e.g. 'CHK').</param>
-        /// <param name="Institution">Optional filter: the institution's full name (e.g. 'Wells Fargo').</param>
+        /// <param name="InstitutionCode">Optional filter: the institution code (e.g. 'WF').</param>
         public record Request(
             int? Page,
             int? PageSize,
             string? SortField,
             string? SortDirection,
             string? AccountTypeCode,
-            string? Institution) : IPagedQuery, ISortedQuery;
+            string? InstitutionCode) : IPagedQuery, ISortedQuery;
 
         /// <summary>
         /// Retrieves <see cref="Account"/>s associated with the authenticated user
@@ -89,9 +89,9 @@ namespace BasicFinance.Api.Features.Accounts
                 query = query.Where(x => x.AccountType.AccountTypeCode == request.AccountTypeCode);
             }
 
-            if (!string.IsNullOrEmpty(request.Institution))
+            if (!string.IsNullOrEmpty(request.InstitutionCode))
             {
-                query = query.Where(x => x.Institution.Name == request.Institution);
+                query = query.Where(x => x.Institution.InstitutionCode == request.InstitutionCode);
             }
 
             return query;

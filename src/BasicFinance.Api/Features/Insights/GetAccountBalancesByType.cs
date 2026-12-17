@@ -20,8 +20,8 @@ public static class GetAccountBalancesByType
     /// </summary>
     /// <param name="TimePeriod">The period the percentage change is measured over: the period containing <paramref name="AsOf"/>.</param>
     /// <param name="AsOf">Any day within the period to report. Defaults to today; later days are treated as today.</param>
-    /// <param name="InstitutionId">Optionally limits the balances to accounts at a single institution.</param>
-    public record GetAccountBalancesByTypeRequest(TimePeriod TimePeriod, DateTime? AsOf, int? InstitutionId);
+    /// <param name="InstitutionCode">Optionally limits the balances to accounts at the institution with this code.</param>
+    public record GetAccountBalancesByTypeRequest(TimePeriod TimePeriod, DateTime? AsOf, string? InstitutionCode);
 
     /// <summary>
     /// Response Dto for the <see cref="GetAccountBalancesByType"/> endpoint.
@@ -88,7 +88,7 @@ public static class GetAccountBalancesByType
                 Accounts = x.Accounts
                     .Where(a => a.UserId == user.Id)
                     .Where(a => a.IsActive)
-                    .Where(a => !request.InstitutionId.HasValue || a.InstitutionId == request.InstitutionId)
+                    .Where(a => request.InstitutionCode == null || a.Institution.InstitutionCode == request.InstitutionCode)
                     .Where(a => a.Institution.IsActive)
                     .Select(a => new
                     {

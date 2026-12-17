@@ -182,7 +182,7 @@ public class GetAccountBalancesByTypeTests : ApiTestFixtureBase
         await DbContext.SeedRangeAsync([wellsFargoLedger, chaseLedger], CancellationToken);
 
         // Act
-        var result = await HttpClient.GetResultAsync<InsightsAccountTypeBalancesResponseDto>($"{Endpoint}?{MonthlyQuery}&institutionId={TestConstants.ChaseInstitutionId}", CancellationToken);
+        var result = await HttpClient.GetResultAsync<InsightsAccountTypeBalancesResponseDto>($"{Endpoint}?{MonthlyQuery}&institutionCode={TestConstants.ChaseInstitutionCode}", CancellationToken);
 
         // Assert
         var checking = result.AccountTypeBalances.Single(x => x.AccountTypeCode == "CHK");

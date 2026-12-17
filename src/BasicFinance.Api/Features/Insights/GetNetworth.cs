@@ -20,8 +20,8 @@ public static class GetNetworth
     /// </summary>
     /// <param name="Range">How far the timeline looks back from <paramref name="AsOf"/>.</param>
     /// <param name="AsOf">The last day of the timeline. Any time of day may be given. Defaults to today; later days are treated as today.</param>
-    /// <param name="InstitutionId">Optionally limits the net worth to accounts at a single institution.</param>
-    public record GetNetworthRequest(LookbackRange Range, DateTime? AsOf, int? InstitutionId);
+    /// <param name="InstitutionCode">Optionally limits the net worth to accounts at the institution with this code.</param>
+    public record GetNetworthRequest(LookbackRange Range, DateTime? AsOf, string? InstitutionCode);
 
     /// <summary>
     /// Response Dto for the <see cref="GetNetworth"/> endpoint.
@@ -81,7 +81,7 @@ public static class GetNetworth
             .Where(x => x.UserId == user.Id)
             .Where(x => x.IsActive)
             .Where(x => x.Institution.IsActive)
-            .Where(x => !request.InstitutionId.HasValue || x.InstitutionId == request.InstitutionId.Value);
+            .Where(x => request.InstitutionCode == null || x.Institution.InstitutionCode == request.InstitutionCode);
 
         // The earliest entry is where an unbounded (All) window starts, and tells whether an older page exists.
         var earliestEntry = await userAccounts

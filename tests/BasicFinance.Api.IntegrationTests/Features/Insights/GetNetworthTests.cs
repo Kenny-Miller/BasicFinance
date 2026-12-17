@@ -365,7 +365,7 @@ public class GetNetworthTests : ApiTestFixtureBase
         await DbContext.SeedRangeAsync([wellsFargoLedger, chaseLedger], CancellationToken);
 
         // Act
-        var result = await HttpClient.GetResultAsync<InsightsNetworthResponseDto>($"{Endpoint}?{MonthlyQuery}&institutionId={TestConstants.WellsFargoInstitutionId}", CancellationToken);
+        var result = await HttpClient.GetResultAsync<InsightsNetworthResponseDto>($"{Endpoint}?{MonthlyQuery}&institutionCode={TestConstants.WellsFargoInstitutionCode}", CancellationToken);
 
         // Assert
         Assert.All(result.NetworthTimeline, point => Assert.Equal(1000m, point.Networth));

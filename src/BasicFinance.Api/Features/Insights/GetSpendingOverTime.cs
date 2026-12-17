@@ -21,8 +21,8 @@ public static class GetSpendingOverTime
     /// </summary>
     /// <param name="TimePeriod">The period type compared: the period containing <paramref name="AsOf"/> against the one before it.</param>
     /// <param name="AsOf">Any day within the period to report. Defaults to today; later days are treated as today.</param>
-    /// <param name="InstitutionId">Optionally limits the spending to accounts at a single institution.</param>
-    public record GetSpendingOverTimeRequest(TimePeriod TimePeriod, DateTime? AsOf, int? InstitutionId);
+    /// <param name="InstitutionCode">Optionally limits the spending to accounts at the institution with this code.</param>
+    public record GetSpendingOverTimeRequest(TimePeriod TimePeriod, DateTime? AsOf, string? InstitutionCode);
 
     /// <summary>
     /// Response Dto for the <see cref="GetSpendingOverTime"/> endpoint.
@@ -88,7 +88,7 @@ public static class GetSpendingOverTime
         DateTimeOffset previousStart = previousWindow.Start;
         DateTimeOffset currentEnd = currentWindow.EndExclusive;
 
-        IQueryable<Infrastructure.Entities.Transaction> spend = InsightTransactions.ForUser(dbContext, user.Id, request.InstitutionId)
+        IQueryable<Infrastructure.Entities.Transaction> spend = InsightTransactions.ForUser(dbContext, user.Id, request.InstitutionCode)
             .Where(x => x.TransactionTypeId == (int)TransactionType.Debit);
 
         var dailySpend = await spend
