@@ -1,0 +1,4 @@
+<section class="flex flex-col gap-4 p-6">
+  <h2 class="text-sm font-semibold text-muted-foreground uppercase">{{ title() }}</h2>
+  <app-page-error [errorText]="errorText()" (reloadPage)="retry.emit()" />
+</section>

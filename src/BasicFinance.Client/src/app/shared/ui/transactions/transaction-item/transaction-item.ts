@@ -5,7 +5,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideReceiptText } from '@ng-icons/lucide';
 import { HlmItemImports } from '@spartan-ng/helm/item';
 
-import { Transaction } from '../../../../core/data-access/transaction-client';
+import { Transaction } from '../../../../core/data-access/api-client';
 import { TruncatePipe } from '../../../pipes/truncate-pipe';
 
 @Component({
