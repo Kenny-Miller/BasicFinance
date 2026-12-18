@@ -2,8 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { ApiClient } from '../../../core/data-access/api-client';
 import { ENVIRONMENT_CONFIG } from '../../../environment-config';
-import { SettingsClient } from '../settings-client';
 import { ManageSpreadsheets } from './manage-spreadsheets';
 
 describe('ManageSpreadsheets', () => {
@@ -25,14 +25,14 @@ describe('ManageSpreadsheets', () => {
           },
         },
         {
-          provide: SettingsClient,
+          provide: ApiClient,
           useValue: {
-            spreadsheetResource: {
+            spreadsheets: () => ({
               value: () => ({ items: [], totalCount: 0, page: 1 }),
               hasValue: () => false,
               error: () => null,
               isLoading: () => false,
-            },
+            }),
           },
         },
       ],

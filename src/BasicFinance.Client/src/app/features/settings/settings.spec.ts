@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { InstitutionClient } from '../../core/data-access/institution-client';
+import { ApiClient } from '../../core/data-access/api-client';
 import { Settings } from './settings';
 
 describe('Settings', () => {
@@ -14,7 +14,7 @@ describe('Settings', () => {
       providers: [
         provideRouter([]),
         {
-          provide: InstitutionClient,
+          provide: ApiClient,
           useValue: {
             myInstitutions: () => ({
               hasValue: () => true,

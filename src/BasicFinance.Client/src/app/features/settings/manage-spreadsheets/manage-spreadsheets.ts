@@ -19,8 +19,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmItemImports } from '@spartan-ng/helm/item';
 
+import { ApiClient } from '../../../core/data-access/api-client';
 import { ENVIRONMENT_CONFIG } from '../../../environment-config';
-import { SettingsClient } from '../settings-client';
 
 @Component({
   selector: 'app-manage-spreadsheets',
@@ -39,10 +39,10 @@ import { SettingsClient } from '../settings-client';
   styleUrl: './manage-spreadsheets.css',
 })
 export class ManageSpreadsheets {
-  private readonly settingsClient = inject(SettingsClient);
+  private readonly api = inject(ApiClient);
   readonly environmnetConfig = inject(ENVIRONMENT_CONFIG);
 
-  readonly spreadsheetResource = this.settingsClient.spreadsheetResource;
+  readonly spreadsheetResource = this.api.spreadsheets();
 
   readonly googleOAuthToken = signal<string | null>(null);
   readonly isGoogleFilePickerOpen = signal<boolean>(false);
@@ -73,7 +73,7 @@ export class ManageSpreadsheets {
 
   private async addSpreadSheet(googleSpreadsheetId: string, googleOAuthToken: string) {
     try {
-      await this.settingsClient.addSpreadSheet(googleSpreadsheetId, googleOAuthToken);
+      await this.api.addSpreadsheet(googleSpreadsheetId, googleOAuthToken);
       this.spreadsheetResource.reload();
     } catch {
       // Contain the failed add; the picker still closes and the token is cleared below.
@@ -89,7 +89,7 @@ export class ManageSpreadsheets {
 
   public async deleteGoogleSpreadsheet(spreadsheetId: string): Promise<void> {
     try {
-      await this.settingsClient.deleteSpreadSheet(spreadsheetId);
+      await this.api.deleteSpreadsheet(spreadsheetId);
       this.spreadsheetResource.reload();
     } catch {
       // Contain the failed delete; the list is simply not reloaded.
