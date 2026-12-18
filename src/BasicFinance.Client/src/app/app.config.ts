@@ -4,7 +4,7 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 
 import { provideHlmSidebarConfig } from '@spartan-ng/helm/sidebar';
 import { provideOAuthClient } from 'angular-oauth2-oidc';
@@ -36,7 +36,7 @@ export const createAppConfig = (config: EnvironmentConfig): ApplicationConfig =>
   return {
     providers: [
       provideBrowserGlobalErrorListeners(),
-      provideRouter(routes),
+      provideRouter(routes, withComponentInputBinding()),
       provideHttpClient(withInterceptors([authInterceptor])),
       provideOAuthClient(),
       provideAppInitializer(initializeOAuthFn),

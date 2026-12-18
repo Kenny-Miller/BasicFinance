@@ -18,14 +18,16 @@ import {
 import { HlmSeparator, HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
 
-import { PageService } from './core/page/page.service';
+import { GlobalStore } from './core/store/global-store';
 import { ThemeService } from './core/theme/theme.service';
 import { NavMenuItem } from './shared/models/nav-menu-item';
-import { InstitutionAvatar } from './shared/ui/institutions/institution-avatar/institution-avatar';
+import { AppPageError } from './shared/ui/app-page-error/app-page-error';
+import { InstitutionAvatar } from './shared/ui/institution-avatar/institution-avatar';
 
 @Component({
   selector: 'app-root',
   imports: [
+    AppPageError,
     RouterOutlet,
     CommonModule,
     HlmSidebarImports,
@@ -54,38 +56,43 @@ import { InstitutionAvatar } from './shared/ui/institutions/institution-avatar/i
   styleUrl: './app.css',
 })
 export class App {
-  private readonly _pageService = inject(PageService);
-  private readonly _sidebarService = inject(HlmSidebarService);
-  private readonly _themeService = inject(ThemeService);
+  private readonly globalStore = inject(GlobalStore);
+  private readonly sidebarService = inject(HlmSidebarService);
+  private readonly themeService = inject(ThemeService);
 
-  readonly theme = this._themeService.appTheme;
-  readonly isDesktopSidebarOpen = this._sidebarService.open;
-  readonly isMobile = this._sidebarService.isMobile;
+  protected readonly theme = this.themeService.appTheme;
+  protected readonly isDesktopSidebarOpen = this.sidebarService.open;
+  protected readonly isMobile = this.sidebarService.isMobile;
 
-  readonly navigationItems: NavMenuItem[] = [
+  protected readonly navigationItems: NavMenuItem[] = [
     { label: 'Home', icon: 'lucideHouse', routerLink: '' },
     { label: 'Transactions', icon: 'lucideReceiptText', routerLink: 'Transactions' },
     { label: 'Spending', icon: 'lucideChartPie', routerLink: 'Spending' },
   ];
 
-  readonly accountNavigationItems = computed(
-    () =>
-      this._pageService.data()?.map(institution => ({
-        label: institution.name,
-        icon: 'lucideLandmark',
-        routerLink: `Accounts/${institution.institutionId}`,
-        activeAccounts: institution.activeAccounts,
-        totalBalance: institution.totalBalance,
-      })) ?? [],
+  /** Pages render only once this is `ready`, so they can read the global store's data directly. */
+  protected readonly status = this.globalStore.status;
+
+  /** The institution links; read only while `status()` is `ready`. */
+  protected readonly institutions = computed(() =>
+    this.globalStore.institutions().map(institution => ({
+      label: institution.name,
+      logoUrl: institution.logoUrl,
+      routerLink: `Institutions/${institution.institutionId}`,
+      activeAccounts: institution.activeAccounts,
+      totalBalance: institution.totalBalance,
+    })),
   );
 
-  readonly institutionsLoading = this._pageService.loading;
-
-  public toggleSidebarOpen(): void {
-    this._sidebarService.setOpen(!this.isDesktopSidebarOpen());
+  protected toggleSidebarOpen(): void {
+    this.sidebarService.setOpen(!this.isDesktopSidebarOpen());
   }
 
-  public toggleTheme(): void {
-    this._themeService.setAppTheme(this.theme() === 'dark' ? 'light' : 'dark');
+  protected toggleTheme(): void {
+    this.themeService.setAppTheme(this.theme() === 'dark' ? 'light' : 'dark');
+  }
+
+  protected retry(): void {
+    this.globalStore.retry();
   }
 }

@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Account } from '../../../../core/data-access/account-client';
-import { TransactionFilters } from '../../../../core/data-access/transaction-client';
+import { Account, TransactionFilters } from '../../../../core/data-access/api-client';
 import { TransactionFilterTile } from './transaction-filter-tile';
 
 describe('TransactionFilterTile', () => {

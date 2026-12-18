@@ -5,39 +5,6 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/api/transaction-types": {
-      "get": {
-        "tags": ["BasicFinance.Api.Features.TransactionTypes.ListTransactionTypes"],
-        "summary": "Retrieves the active TransactionTypes.",
-        "description": "GET_api_transaction_types",
-        "operationId": "GET_api_transaction_types",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/TransactionTypeDto"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/transactions/daily-summary": {
       "get": {
         "tags": ["BasicFinance.Api.Features.Transactions.GetDailyTransactionSummary"],
@@ -69,11 +36,10 @@
             }
           },
           {
-            "name": "institutionId",
+            "name": "institutionCode",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           }
         ],
@@ -174,11 +140,10 @@
             }
           },
           {
-            "name": "institutionId",
+            "name": "institutionCode",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           }
         ],
@@ -307,6 +272,26 @@
             }
           },
           {
+            "name": "accountTypeCodes",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "institutionCodes",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
             "name": "search",
             "in": "query",
             "schema": {
@@ -321,39 +306,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ListResultOfTransactionDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/transaction-categories": {
-      "get": {
-        "tags": ["BasicFinance.Api.Features.TransactionCategories.ListTransactionCategories"],
-        "summary": "Retrieves the active TransactionCategorys.",
-        "description": "GET_api_transaction_categories",
-        "operationId": "GET_api_transaction_categories",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/TransactionCategoryDto"
-                  }
                 }
               }
             }
@@ -643,6 +595,36 @@
         }
       }
     },
+    "/api/reference-data": {
+      "get": {
+        "tags": ["BasicFinance.Api.Features.ReferenceData.GetReferenceData"],
+        "summary": "Retrieves the active global reference lists.",
+        "description": "GET_api_reference_data",
+        "operationId": "GET_api_reference_data",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceDataDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/institutions/{institutionId}": {
       "get": {
         "tags": ["BasicFinance.Api.Features.Institutions.GetInstitutionById"],
@@ -803,11 +785,10 @@
             }
           },
           {
-            "name": "institutionId",
+            "name": "institutionCode",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           }
         ],
@@ -858,11 +839,10 @@
             }
           },
           {
-            "name": "institutionId",
+            "name": "institutionCode",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           }
         ],
@@ -913,11 +893,10 @@
             }
           },
           {
-            "name": "institutionId",
+            "name": "institutionCode",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           }
         ],
@@ -968,11 +947,10 @@
             }
           },
           {
-            "name": "institutionId",
+            "name": "institutionCode",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           }
         ],
@@ -1023,11 +1001,10 @@
             }
           },
           {
-            "name": "institutionId",
+            "name": "institutionCode",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           }
         ],
@@ -1038,39 +1015,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GetSpendingOverTimeResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/account-types": {
-      "get": {
-        "tags": ["BasicFinance.Api.Features.AccountTypes.ListAccountTypes"],
-        "summary": "Retrieves the active AccountTypes.",
-        "description": "GET_api_account_types",
-        "operationId": "GET_api_account_types",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AccountTypeDto"
-                  }
                 }
               }
             }
@@ -1315,7 +1259,7 @@
             }
           },
           {
-            "name": "institution",
+            "name": "institutionCode",
             "in": "query",
             "schema": {
               "type": "string"
@@ -1616,14 +1560,9 @@
         "description": "Balance and breakdown for a single account type within a period."
       },
       "AccountTypeDto": {
-        "required": ["id", "code", "name", "isLiability"],
+        "required": ["code", "name", "isLiability"],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "integer",
-            "description": "The unique identifier of the account type.",
-            "format": "int32"
-          },
           "code": {
             "type": "string",
             "description": "The code of the account type."
@@ -2102,6 +2041,7 @@
         "description": "Response Dto for the GetInstitutionSummary endpoint."
       },
       "ListResultOfAccountDto": {
+        "required": ["items", "page", "pageSize", "totalCount", "pageCount"],
         "type": "object",
         "properties": {
           "items": {
@@ -2129,6 +2069,7 @@
         }
       },
       "ListResultOfInstitutionDto": {
+        "required": ["items", "page", "pageSize", "totalCount", "pageCount"],
         "type": "object",
         "properties": {
           "items": {
@@ -2156,6 +2097,7 @@
         }
       },
       "ListResultOfTransactionDto": {
+        "required": ["items", "page", "pageSize", "totalCount", "pageCount"],
         "type": "object",
         "properties": {
           "items": {
@@ -2183,6 +2125,7 @@
         }
       },
       "ListResultOfUserGoogleSpreadSheetDto": {
+        "required": ["items", "page", "pageSize", "totalCount", "pageCount"],
         "type": "object",
         "properties": {
           "items": {
@@ -2281,6 +2224,46 @@
             "type": ["null", "string"]
           }
         }
+      },
+      "ReferenceDataDto": {
+        "required": [
+          "accountTypes",
+          "transactionTypes",
+          "transactionCategories",
+          "transactionCategoryKinds"
+        ],
+        "type": "object",
+        "properties": {
+          "accountTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountTypeDto"
+            },
+            "description": "The active account types, ordered by name."
+          },
+          "transactionTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransactionTypeDto"
+            },
+            "description": "The active transaction types, ordered by name."
+          },
+          "transactionCategories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransactionCategoryDto"
+            },
+            "description": "The active transaction categories, ordered by name."
+          },
+          "transactionCategoryKinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransactionCategoryKindDto"
+            },
+            "description": "The active transaction category kinds, ordered by name."
+          }
+        },
+        "description": "The global reference lists the client loads once after sign-in to map codes to display values."
       },
       "Request": {
         "required": ["googleSpreadsheetId"],
@@ -2403,14 +2386,9 @@
         "description": "Total balance and breakdown by account type for a period."
       },
       "TransactionCategoryDto": {
-        "required": ["id", "code", "name"],
+        "required": ["code", "name", "transactionCategoryKindCode"],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "integer",
-            "description": "The unique identifier of the transaction category.",
-            "format": "int32"
-          },
           "code": {
             "type": "string",
             "description": "The code of the transaction category."
@@ -2418,9 +2396,28 @@
           "name": {
             "type": "string",
             "description": "The display name of the transaction category."
+          },
+          "transactionCategoryKindCode": {
+            "type": "string",
+            "description": "The code of the TransactionCategoryKind the category belongs to."
           }
         },
         "description": "Dto containing TransactionCategory data."
+      },
+      "TransactionCategoryKindDto": {
+        "required": ["code", "name"],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The code of the transaction category kind."
+          },
+          "name": {
+            "type": "string",
+            "description": "The display name of the transaction category kind."
+          }
+        },
+        "description": "Dto containing TransactionCategoryKind data."
       },
       "TransactionDto": {
         "required": [
@@ -2462,7 +2459,7 @@
         "description": "Dto containing Transaction data."
       },
       "TransactionPeriodSummary": {
-        "required": ["totalCount", "totalSpend", "totalIncome"],
+        "required": ["totalCount", "totalSpend", "totalIncome", "netFlow"],
         "type": "object",
         "properties": {
           "totalCount": {
@@ -2531,14 +2528,9 @@
         "description": "Response Dto for the GetTransactionSummary endpoint."
       },
       "TransactionTypeDto": {
-        "required": ["id", "code", "name"],
+        "required": ["code", "name"],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "integer",
-            "description": "The unique identifier of the transaction type.",
-            "format": "int32"
-          },
           "code": {
             "type": "string",
             "description": "The code of the transaction type."
@@ -2605,9 +2597,6 @@
   },
   "tags": [
     {
-      "name": "BasicFinance.Api.Features.TransactionTypes.ListTransactionTypes"
-    },
-    {
       "name": "BasicFinance.Api.Features.Transactions.GetDailyTransactionSummary"
     },
     {
@@ -2618,9 +2607,6 @@
     },
     {
       "name": "BasicFinance.Api.Features.Transactions.ListTransactions"
-    },
-    {
-      "name": "BasicFinance.Api.Features.TransactionCategories.ListTransactionCategories"
     },
     {
       "name": "BasicFinance.Api.Features.Spreadsheets.CreateUserGoogleSpreadsheet"
@@ -2639,6 +2625,9 @@
     },
     {
       "name": "BasicFinance.Api.Features.Spending.GetSpendingOverTimeSummary"
+    },
+    {
+      "name": "BasicFinance.Api.Features.ReferenceData.GetReferenceData"
     },
     {
       "name": "BasicFinance.Api.Features.Institutions.GetInstitutionById"
@@ -2663,9 +2652,6 @@
     },
     {
       "name": "BasicFinance.Api.Features.Insights.GetSpendingOverTime"
-    },
-    {
-      "name": "BasicFinance.Api.Features.AccountTypes.ListAccountTypes"
     },
     {
       "name": "BasicFinance.Api.Features.Accounts.GetAccountBalanceSummary"

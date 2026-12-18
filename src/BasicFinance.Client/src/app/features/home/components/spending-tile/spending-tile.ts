@@ -6,7 +6,7 @@ import { ChartPoint, d3Curve, defineChart, dot, lineY, ruleY } from '@tanstack/c
 import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { curveMonotoneX } from 'd3-shape';
 
-import { SpendingOverTime } from '../../../../core/data-access/insight-client';
+import { SpendingOverTime } from '../../../../core/data-access/api-client';
 import { TodayService } from '../../../../core/time/today.service';
 import { injectFormatters } from '../../../../shared/format/formatters';
 import { DeltaPill } from '../../../../shared/ui/delta-pill/delta-pill';

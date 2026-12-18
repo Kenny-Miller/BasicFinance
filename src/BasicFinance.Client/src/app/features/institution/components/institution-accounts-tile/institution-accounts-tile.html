@@ -1,0 +1,38 @@
+<section class="flex flex-col gap-4 p-6">
+  <h2 class="text-sm font-semibold text-muted-foreground uppercase">
+    Accounts · {{ accounts().length }}
+  </h2>
+
+  @if (rows().length > 0) {
+    <hlm-item-group>
+      @for (account of rows(); track account.accountId; let last = $last) {
+        <hlm-item size="xs" data-testid="account-row">
+          <hlm-item-media variant="icon" class="size-8">
+            <ng-icon [name]="account.icon" />
+          </hlm-item-media>
+
+          <hlm-item-content class="gap-1">
+            <hlm-item-title>{{ account.accountName | truncate: 25 }}</hlm-item-title>
+            <p hlmItemDescription>{{ account.accountTypeName }}</p>
+          </hlm-item-content>
+
+          <hlm-item-content class="flex-none items-end gap-1">
+            <p class="font-medium" [class.text-negative]="account.isLiability">
+              {{ account.balance | currency }}
+            </p>
+            <app-delta-pill
+              [deltaPercent]="account.percentChange"
+              [goodWhen]="account.isLiability ? 'down' : 'up'"
+            />
+          </hlm-item-content>
+        </hlm-item>
+
+        @if (!last) {
+          <hlm-separator />
+        }
+      }
+    </hlm-item-group>
+  } @else {
+    <p class="py-8 text-sm text-muted-foreground">No accounts at this institution.</p>
+  }
+</section>

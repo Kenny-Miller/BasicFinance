@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteApiSpreadsheetsSpreadsheetIdData, DeleteApiSpreadsheetsSpreadsheetIdErrors, DeleteApiSpreadsheetsSpreadsheetIdResponses, GetApiAccountsAccountIdData, GetApiAccountsAccountIdErrors, GetApiAccountsAccountIdResponses, GetApiAccountsBalanceSummaryData, GetApiAccountsBalanceSummaryErrors, GetApiAccountsBalanceSummaryResponses, GetApiAccountsData, GetApiAccountsErrors, GetApiAccountsInstitutionInstitutionIdSummaryData, GetApiAccountsInstitutionInstitutionIdSummaryErrors, GetApiAccountsInstitutionInstitutionIdSummaryResponses, GetApiAccountsResponses, GetApiAccountTypesData, GetApiAccountTypesErrors, GetApiAccountTypesResponses, GetApiInsightsAccountBalancesByAccountData, GetApiInsightsAccountBalancesByAccountErrors, GetApiInsightsAccountBalancesByAccountResponses, GetApiInsightsAccountBalancesByTypeData, GetApiInsightsAccountBalancesByTypeErrors, GetApiInsightsAccountBalancesByTypeResponses, GetApiInsightsCashflowOverTimeData, GetApiInsightsCashflowOverTimeErrors, GetApiInsightsCashflowOverTimeResponses, GetApiInsightsNetworthData, GetApiInsightsNetworthErrors, GetApiInsightsNetworthResponses, GetApiInsightsSpendingOverTimeData, GetApiInsightsSpendingOverTimeErrors, GetApiInsightsSpendingOverTimeResponses, GetApiInstitutionsData, GetApiInstitutionsErrors, GetApiInstitutionsInstitutionIdData, GetApiInstitutionsInstitutionIdErrors, GetApiInstitutionsInstitutionIdResponses, GetApiInstitutionsResponses, GetApiMyAccountsData, GetApiMyAccountsErrors, GetApiMyAccountsResponses, GetApiMyInstitutionsData, GetApiMyInstitutionsErrors, GetApiMyInstitutionsResponses, GetApiSpendingActivityByPeriodData, GetApiSpendingActivityByPeriodErrors, GetApiSpendingActivityByPeriodResponses, GetApiSpendingOverTimeSummaryData, GetApiSpendingOverTimeSummaryErrors, GetApiSpendingOverTimeSummaryResponses, GetApiSpreadsheetsData, GetApiSpreadsheetsErrors, GetApiSpreadsheetsResponses, GetApiSpreadsheetsUserGoogleSpreadsheetIdData, GetApiSpreadsheetsUserGoogleSpreadsheetIdErrors, GetApiSpreadsheetsUserGoogleSpreadsheetIdResponses, GetApiTransactionCategoriesData, GetApiTransactionCategoriesErrors, GetApiTransactionCategoriesResponses, GetApiTransactionsDailySummaryData, GetApiTransactionsDailySummaryErrors, GetApiTransactionsDailySummaryResponses, GetApiTransactionsData, GetApiTransactionsErrors, GetApiTransactionsResponses, GetApiTransactionsSummaryData, GetApiTransactionsSummaryErrors, GetApiTransactionsSummaryResponses, GetApiTransactionsTransactionIdData, GetApiTransactionsTransactionIdErrors, GetApiTransactionsTransactionIdResponses, GetApiTransactionTypesData, GetApiTransactionTypesErrors, GetApiTransactionTypesResponses, GetUsersMeData, GetUsersMeResponses, PostApiSpreadsheetsData, PostApiSpreadsheetsErrors, PostApiSpreadsheetsResponses } from './types.gen';
+import type { DeleteApiSpreadsheetsSpreadsheetIdData, DeleteApiSpreadsheetsSpreadsheetIdErrors, DeleteApiSpreadsheetsSpreadsheetIdResponses, GetApiAccountsAccountIdData, GetApiAccountsAccountIdErrors, GetApiAccountsAccountIdResponses, GetApiAccountsBalanceSummaryData, GetApiAccountsBalanceSummaryErrors, GetApiAccountsBalanceSummaryResponses, GetApiAccountsData, GetApiAccountsErrors, GetApiAccountsInstitutionInstitutionIdSummaryData, GetApiAccountsInstitutionInstitutionIdSummaryErrors, GetApiAccountsInstitutionInstitutionIdSummaryResponses, GetApiAccountsResponses, GetApiInsightsAccountBalancesByAccountData, GetApiInsightsAccountBalancesByAccountErrors, GetApiInsightsAccountBalancesByAccountResponses, GetApiInsightsAccountBalancesByTypeData, GetApiInsightsAccountBalancesByTypeErrors, GetApiInsightsAccountBalancesByTypeResponses, GetApiInsightsCashflowOverTimeData, GetApiInsightsCashflowOverTimeErrors, GetApiInsightsCashflowOverTimeResponses, GetApiInsightsNetworthData, GetApiInsightsNetworthErrors, GetApiInsightsNetworthResponses, GetApiInsightsSpendingOverTimeData, GetApiInsightsSpendingOverTimeErrors, GetApiInsightsSpendingOverTimeResponses, GetApiInstitutionsData, GetApiInstitutionsErrors, GetApiInstitutionsInstitutionIdData, GetApiInstitutionsInstitutionIdErrors, GetApiInstitutionsInstitutionIdResponses, GetApiInstitutionsResponses, GetApiMyAccountsData, GetApiMyAccountsErrors, GetApiMyAccountsResponses, GetApiMyInstitutionsData, GetApiMyInstitutionsErrors, GetApiMyInstitutionsResponses, GetApiReferenceDataData, GetApiReferenceDataErrors, GetApiReferenceDataResponses, GetApiSpendingActivityByPeriodData, GetApiSpendingActivityByPeriodErrors, GetApiSpendingActivityByPeriodResponses, GetApiSpendingOverTimeSummaryData, GetApiSpendingOverTimeSummaryErrors, GetApiSpendingOverTimeSummaryResponses, GetApiSpreadsheetsData, GetApiSpreadsheetsErrors, GetApiSpreadsheetsResponses, GetApiSpreadsheetsUserGoogleSpreadsheetIdData, GetApiSpreadsheetsUserGoogleSpreadsheetIdErrors, GetApiSpreadsheetsUserGoogleSpreadsheetIdResponses, GetApiTransactionsDailySummaryData, GetApiTransactionsDailySummaryErrors, GetApiTransactionsDailySummaryResponses, GetApiTransactionsData, GetApiTransactionsErrors, GetApiTransactionsResponses, GetApiTransactionsSummaryData, GetApiTransactionsSummaryErrors, GetApiTransactionsSummaryResponses, GetApiTransactionsTransactionIdData, GetApiTransactionsTransactionIdErrors, GetApiTransactionsTransactionIdResponses, GetUsersMeData, GetUsersMeResponses, PostApiSpreadsheetsData, PostApiSpreadsheetsErrors, PostApiSpreadsheetsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -17,13 +17,6 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
      */
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
-
-/**
- * Retrieves the active TransactionTypes.
- *
- * GET_api_transaction_types
- */
-export const getApiTransactionTypes = <ThrowOnError extends boolean = false>(options?: Options<GetApiTransactionTypesData, ThrowOnError>): RequestResult<GetApiTransactionTypesResponses, GetApiTransactionTypesErrors, ThrowOnError> => (options?.client ?? client).get<GetApiTransactionTypesResponses, GetApiTransactionTypesErrors, ThrowOnError>({ url: '/api/transaction-types', ...options });
 
 /**
  * Retrieves per-calendar-day spend points for the user's active accounts for the current and
@@ -57,13 +50,6 @@ export const getApiTransactionsSummary = <ThrowOnError extends boolean = false>(
  * GET_api_transactions
  */
 export const getApiTransactions = <ThrowOnError extends boolean = false>(options?: Options<GetApiTransactionsData, ThrowOnError>): RequestResult<GetApiTransactionsResponses, GetApiTransactionsErrors, ThrowOnError> => (options?.client ?? client).get<GetApiTransactionsResponses, GetApiTransactionsErrors, ThrowOnError>({ url: '/api/transactions', ...options });
-
-/**
- * Retrieves the active TransactionCategorys.
- *
- * GET_api_transaction_categories
- */
-export const getApiTransactionCategories = <ThrowOnError extends boolean = false>(options?: Options<GetApiTransactionCategoriesData, ThrowOnError>): RequestResult<GetApiTransactionCategoriesResponses, GetApiTransactionCategoriesErrors, ThrowOnError> => (options?.client ?? client).get<GetApiTransactionCategoriesResponses, GetApiTransactionCategoriesErrors, ThrowOnError>({ url: '/api/transaction-categories', ...options });
 
 /**
  * Lists UserGoogleSpreadsheets associated with the authenticated user.
@@ -113,6 +99,13 @@ export const getApiSpendingActivityByPeriod = <ThrowOnError extends boolean = fa
  * GET_api_spending_over_time_summary
  */
 export const getApiSpendingOverTimeSummary = <ThrowOnError extends boolean = false>(options?: Options<GetApiSpendingOverTimeSummaryData, ThrowOnError>): RequestResult<GetApiSpendingOverTimeSummaryResponses, GetApiSpendingOverTimeSummaryErrors, ThrowOnError> => (options?.client ?? client).get<GetApiSpendingOverTimeSummaryResponses, GetApiSpendingOverTimeSummaryErrors, ThrowOnError>({ url: '/api/spending/over-time-summary', ...options });
+
+/**
+ * Retrieves the active global reference lists.
+ *
+ * GET_api_reference_data
+ */
+export const getApiReferenceData = <ThrowOnError extends boolean = false>(options?: Options<GetApiReferenceDataData, ThrowOnError>): RequestResult<GetApiReferenceDataResponses, GetApiReferenceDataErrors, ThrowOnError> => (options?.client ?? client).get<GetApiReferenceDataResponses, GetApiReferenceDataErrors, ThrowOnError>({ url: '/api/reference-data', ...options });
 
 /**
  * Gets an Institution with the specified Id.
@@ -188,13 +181,6 @@ export const getApiInsightsNetworth = <ThrowOnError extends boolean = false>(opt
  * optionally limited to one institution, and transfers between the user's own accounts are excluded.
  */
 export const getApiInsightsSpendingOverTime = <ThrowOnError extends boolean = false>(options?: Options<GetApiInsightsSpendingOverTimeData, ThrowOnError>): RequestResult<GetApiInsightsSpendingOverTimeResponses, GetApiInsightsSpendingOverTimeErrors, ThrowOnError> => (options?.client ?? client).get<GetApiInsightsSpendingOverTimeResponses, GetApiInsightsSpendingOverTimeErrors, ThrowOnError>({ url: '/api/insights/spending-over-time', ...options });
-
-/**
- * Retrieves the active AccountTypes.
- *
- * GET_api_account_types
- */
-export const getApiAccountTypes = <ThrowOnError extends boolean = false>(options?: Options<GetApiAccountTypesData, ThrowOnError>): RequestResult<GetApiAccountTypesResponses, GetApiAccountTypesErrors, ThrowOnError> => (options?.client ?? client).get<GetApiAccountTypesResponses, GetApiAccountTypesErrors, ThrowOnError>({ url: '/api/account-types', ...options });
 
 /**
  * Retrieves the total balance breakdown for the user's active accounts for the current and

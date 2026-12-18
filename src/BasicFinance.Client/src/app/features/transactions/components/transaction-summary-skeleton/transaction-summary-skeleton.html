@@ -1,0 +1,8 @@
+<div class="grid grid-cols-1 gap-px lg:grid-cols-4" aria-busy="true">
+  @for (tile of [1, 2, 3, 4]; track tile) {
+    <div class="flex flex-col gap-4 bg-background p-6">
+      <hlm-skeleton class="h-4 w-24" />
+      <hlm-skeleton class="h-8 w-40" />
+    </div>
+  }
+</div>

@@ -8,10 +8,12 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 
-import { Account } from '../../../../core/data-access/account-client';
-import { TransactionCategory } from '../../../../core/data-access/transaction-category-client';
-import { TransactionFilters } from '../../../../core/data-access/transaction-client';
-import { TransactionType } from '../../../../core/data-access/transaction-type-client';
+import {
+  Account,
+  TransactionCategory,
+  TransactionFilters,
+  TransactionType,
+} from '../../../../core/data-access/api-client';
 import { labelFor, SelectOption } from '../../../../shared/data/select-option';
 import { injectFormatters } from '../../../../shared/format/formatters';
 import { TransactionFiltersForm } from '../transaction-filters-form/transaction-filters-form';

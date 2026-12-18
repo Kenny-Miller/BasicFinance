@@ -195,10 +195,6 @@ export type AccountTypeBreakdown = {
  */
 export type AccountTypeDto = {
     /**
-     * The unique identifier of the account type.
-     */
-    id: number;
-    /**
      * The code of the account type.
      */
     code: string;
@@ -535,35 +531,35 @@ export type InstitutionSummaryResponse = {
 };
 
 export type ListResultOfAccountDto = {
-    items?: Array<AccountDto>;
-    page?: number;
-    pageSize?: number;
-    pageCount?: number;
-    totalCount?: number;
+    items: Array<AccountDto>;
+    page: number;
+    pageSize: number;
+    pageCount: number;
+    totalCount: number;
 };
 
 export type ListResultOfInstitutionDto = {
-    items?: Array<InstitutionDto>;
-    page?: number;
-    pageSize?: number;
-    pageCount?: number;
-    totalCount?: number;
+    items: Array<InstitutionDto>;
+    page: number;
+    pageSize: number;
+    pageCount: number;
+    totalCount: number;
 };
 
 export type ListResultOfTransactionDto = {
-    items?: Array<TransactionDto>;
-    page?: number;
-    pageSize?: number;
-    pageCount?: number;
-    totalCount?: number;
+    items: Array<TransactionDto>;
+    page: number;
+    pageSize: number;
+    pageCount: number;
+    totalCount: number;
 };
 
 export type ListResultOfUserGoogleSpreadSheetDto = {
-    items?: Array<UserGoogleSpreadSheetDto>;
-    page?: number;
-    pageSize?: number;
-    pageCount?: number;
-    totalCount?: number;
+    items: Array<UserGoogleSpreadSheetDto>;
+    page: number;
+    pageSize: number;
+    pageCount: number;
+    totalCount: number;
 };
 
 export type LookbackRange = 'OneMonth' | 'ThreeMonths' | 'SixMonths' | 'OneYear' | 'All';
@@ -614,6 +610,28 @@ export type ProblemDetails = {
     status?: null | number;
     detail?: null | string;
     instance?: null | string;
+};
+
+/**
+ * The global reference lists the client loads once after sign-in to map codes to display values.
+ */
+export type ReferenceDataDto = {
+    /**
+     * The active account types, ordered by name.
+     */
+    accountTypes: Array<AccountTypeDto>;
+    /**
+     * The active transaction types, ordered by name.
+     */
+    transactionTypes: Array<TransactionTypeDto>;
+    /**
+     * The active transaction categories, ordered by name.
+     */
+    transactionCategories: Array<TransactionCategoryDto>;
+    /**
+     * The active transaction category kinds, ordered by name.
+     */
+    transactionCategoryKinds: Array<TransactionCategoryKindDto>;
 };
 
 /**
@@ -692,15 +710,29 @@ export type TotalBalanceBreakdown = {
  */
 export type TransactionCategoryDto = {
     /**
-     * The unique identifier of the transaction category.
-     */
-    id: number;
-    /**
      * The code of the transaction category.
      */
     code: string;
     /**
      * The display name of the transaction category.
+     */
+    name: string;
+    /**
+     * The code of the TransactionCategoryKind the category belongs to.
+     */
+    transactionCategoryKindCode: string;
+};
+
+/**
+ * Dto containing TransactionCategoryKind data.
+ */
+export type TransactionCategoryKindDto = {
+    /**
+     * The code of the transaction category kind.
+     */
+    code: string;
+    /**
+     * The display name of the transaction category kind.
      */
     name: string;
 };
@@ -775,10 +807,6 @@ export type TransactionSummaryResponse = {
  */
 export type TransactionTypeDto = {
     /**
-     * The unique identifier of the transaction type.
-     */
-    id: number;
-    /**
      * The code of the transaction type.
      */
     code: string;
@@ -809,31 +837,6 @@ export type UserGoogleSpreadSheetResponse = {
     createdDate: string;
 };
 
-export type GetApiTransactionTypesData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/transaction-types';
-};
-
-export type GetApiTransactionTypesErrors = {
-    /**
-     * Bad Request
-     */
-    400: ProblemDetails;
-};
-
-export type GetApiTransactionTypesError = GetApiTransactionTypesErrors[keyof GetApiTransactionTypesErrors];
-
-export type GetApiTransactionTypesResponses = {
-    /**
-     * OK
-     */
-    200: Array<TransactionTypeDto>;
-};
-
-export type GetApiTransactionTypesResponse = GetApiTransactionTypesResponses[keyof GetApiTransactionTypesResponses];
-
 export type GetApiTransactionsDailySummaryData = {
     body?: never;
     path?: never;
@@ -841,7 +844,7 @@ export type GetApiTransactionsDailySummaryData = {
         recordedDate?: string;
         timePeriod?: TimePeriod;
         accountId?: string;
-        institutionId?: number;
+        institutionCode?: string;
     };
     url: '/api/transactions/daily-summary';
 };
@@ -901,7 +904,7 @@ export type GetApiTransactionsSummaryData = {
         recordedDate?: string;
         timePeriod?: TimePeriod;
         accountId?: string;
-        institutionId?: number;
+        institutionCode?: string;
     };
     url: '/api/transactions/summary';
 };
@@ -939,6 +942,8 @@ export type GetApiTransactionsData = {
         transactionTypeCodes?: Array<string>;
         transactionCategoryCodes?: Array<string>;
         accountIds?: Array<string>;
+        accountTypeCodes?: Array<string>;
+        institutionCodes?: Array<string>;
         search?: string;
     };
     url: '/api/transactions';
@@ -961,31 +966,6 @@ export type GetApiTransactionsResponses = {
 };
 
 export type GetApiTransactionsResponse = GetApiTransactionsResponses[keyof GetApiTransactionsResponses];
-
-export type GetApiTransactionCategoriesData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/transaction-categories';
-};
-
-export type GetApiTransactionCategoriesErrors = {
-    /**
-     * Bad Request
-     */
-    400: ProblemDetails;
-};
-
-export type GetApiTransactionCategoriesError = GetApiTransactionCategoriesErrors[keyof GetApiTransactionCategoriesErrors];
-
-export type GetApiTransactionCategoriesResponses = {
-    /**
-     * OK
-     */
-    200: Array<TransactionCategoryDto>;
-};
-
-export type GetApiTransactionCategoriesResponse = GetApiTransactionCategoriesResponses[keyof GetApiTransactionCategoriesResponses];
 
 export type GetApiSpreadsheetsData = {
     body?: never;
@@ -1172,6 +1152,31 @@ export type GetApiSpendingOverTimeSummaryResponses = {
 
 export type GetApiSpendingOverTimeSummaryResponse = GetApiSpendingOverTimeSummaryResponses[keyof GetApiSpendingOverTimeSummaryResponses];
 
+export type GetApiReferenceDataData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/reference-data';
+};
+
+export type GetApiReferenceDataErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+};
+
+export type GetApiReferenceDataError = GetApiReferenceDataErrors[keyof GetApiReferenceDataErrors];
+
+export type GetApiReferenceDataResponses = {
+    /**
+     * OK
+     */
+    200: ReferenceDataDto;
+};
+
+export type GetApiReferenceDataResponse = GetApiReferenceDataResponses[keyof GetApiReferenceDataResponses];
+
 export type GetApiInstitutionsInstitutionIdData = {
     body?: never;
     path: {
@@ -1263,7 +1268,7 @@ export type GetApiInsightsAccountBalancesByAccountData = {
     query?: {
         timePeriod?: TimePeriod;
         asOf?: string;
-        institutionId?: number;
+        institutionCode?: string;
     };
     url: '/api/insights/account-balances/by-account';
 };
@@ -1292,7 +1297,7 @@ export type GetApiInsightsAccountBalancesByTypeData = {
     query?: {
         timePeriod?: TimePeriod;
         asOf?: string;
-        institutionId?: number;
+        institutionCode?: string;
     };
     url: '/api/insights/account-balances/by-type';
 };
@@ -1321,7 +1326,7 @@ export type GetApiInsightsCashflowOverTimeData = {
     query?: {
         range?: LookbackRange;
         asOf?: string;
-        institutionId?: number;
+        institutionCode?: string;
     };
     url: '/api/insights/cashflow-over-time';
 };
@@ -1350,7 +1355,7 @@ export type GetApiInsightsNetworthData = {
     query?: {
         range?: LookbackRange;
         asOf?: string;
-        institutionId?: number;
+        institutionCode?: string;
     };
     url: '/api/insights/networth';
 };
@@ -1379,7 +1384,7 @@ export type GetApiInsightsSpendingOverTimeData = {
     query?: {
         timePeriod?: TimePeriod;
         asOf?: string;
-        institutionId?: number;
+        institutionCode?: string;
     };
     url: '/api/insights/spending-over-time';
 };
@@ -1401,31 +1406,6 @@ export type GetApiInsightsSpendingOverTimeResponses = {
 };
 
 export type GetApiInsightsSpendingOverTimeResponse = GetApiInsightsSpendingOverTimeResponses[keyof GetApiInsightsSpendingOverTimeResponses];
-
-export type GetApiAccountTypesData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/account-types';
-};
-
-export type GetApiAccountTypesErrors = {
-    /**
-     * Bad Request
-     */
-    400: ProblemDetails;
-};
-
-export type GetApiAccountTypesError = GetApiAccountTypesErrors[keyof GetApiAccountTypesErrors];
-
-export type GetApiAccountTypesResponses = {
-    /**
-     * OK
-     */
-    200: Array<AccountTypeDto>;
-};
-
-export type GetApiAccountTypesResponse = GetApiAccountTypesResponses[keyof GetApiAccountTypesResponses];
 
 export type GetApiAccountsBalanceSummaryData = {
     body?: never;
@@ -1556,7 +1536,7 @@ export type GetApiAccountsData = {
         sortField?: string;
         sortDirection?: string;
         accountTypeCode?: string;
-        institution?: string;
+        institutionCode?: string;
     };
     url: '/api/accounts';
 };

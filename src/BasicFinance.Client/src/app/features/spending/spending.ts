@@ -1,35 +1,34 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 
-import { PageService } from '../../core/page/page.service';
+import { DEFAULT_TIME_PERIOD, TimePeriod } from '../../shared/data/time-period';
 import { AppPageHeader } from '../../shared/ui/app-page-header/app-page-header';
+import { TileError } from '../../shared/ui/tile-error/tile-error';
 import { TimePeriodSelector } from '../../shared/ui/time-period-selector/time-period-selector';
 import { CategoryBreakdownList } from './components/category-breakdown-list/category-breakdown-list';
 import { SpendingSkeleton } from './components/spending-skeleton/spending-skeleton';
 import { SpendingSummaryTile } from './components/spending-summary-tile/spending-summary-tile';
-import { SpendingService } from './spending-service';
+import { SpendingStore } from './spending-store';
 
 @Component({
   selector: 'app-spending',
   imports: [
-    TimePeriodSelector,
-    SpendingSummaryTile,
+    AppPageHeader,
     CategoryBreakdownList,
     SpendingSkeleton,
-    AppPageHeader,
+    SpendingSummaryTile,
+    TileError,
+    TimePeriodSelector,
   ],
+  providers: [SpendingStore],
   templateUrl: './spending.html',
   styleUrl: './spending.css',
 })
 export class Spending {
-  private readonly pageService = inject(PageService);
-  private readonly spendingService = inject(SpendingService);
+  private readonly store = inject(SpendingStore);
 
-  readonly selectedTimePeriod = this.spendingService.selectedTimePeriod;
-  readonly selectedDate = this.spendingService.selectedDate;
-  readonly loading = this.spendingService.loading;
-  readonly error = this.spendingService.error;
-  readonly data = this.spendingService.data;
-  readonly categories = this.pageService.transactionCategories;
+  protected readonly selectedTimePeriod = signal<TimePeriod>(DEFAULT_TIME_PERIOD);
+  protected readonly selectedDate = signal(new Date());
 
-  readonly refetchAll = (): void => this.spendingService.refetchAll();
+  protected readonly categoriesByCode = this.store.categoriesByCode;
+  protected readonly spending = this.store.spending(this.selectedTimePeriod, this.selectedDate);
 }

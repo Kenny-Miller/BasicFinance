@@ -3,9 +3,7 @@ import { Component, computed, input } from '@angular/core';
 
 import { HlmCardImports } from '@spartan-ng/helm/card';
 
-import { SpendingByPeriod } from '../../../../core/data-access/spending-client';
-import { TransactionCategory } from '../../../../core/data-access/transaction-category-client';
-import { SPENDING_CATEGORY_CODES } from '../../data/spending-categories';
+import { SpendingByPeriod, TransactionCategory } from '../../../../core/data-access/api-client';
 
 export interface CategoryRow {
   code: string;
@@ -22,13 +20,8 @@ export interface CategoryRow {
 })
 export class CategoryBreakdownList {
   readonly data = input<SpendingByPeriod | undefined>();
-  readonly categories = input<TransactionCategory[]>([]);
-
-  readonly categoryNames = computed<Record<string, string>>(() =>
-    Object.fromEntries(
-      this.categories().map(category => [category.code, category.name] as [string, string]),
-    ),
-  );
+  /** Transaction categories keyed by code, used to show names instead of codes. */
+  readonly categoriesByCode = input<ReadonlyMap<string, TransactionCategory>>(new Map());
 
   readonly rows = computed<CategoryRow[]>(() => {
     const spending = this.data();
@@ -37,10 +30,9 @@ export class CategoryBreakdownList {
     }
 
     return Object.entries(spending.spendingActivityByCategory)
-      .filter(([code]) => SPENDING_CATEGORY_CODES.has(code))
       .map(([code, activity]) => ({
         code,
-        name: this.categoryNames()[code] ?? code,
+        name: this.categoriesByCode().get(code)?.name ?? code,
         amount: activity.amount,
         percentOfSpend: activity.percentOfSpend ?? 0,
       }))

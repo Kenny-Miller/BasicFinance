@@ -5,20 +5,20 @@
   />
 </app-page-header>
 
-@if (error()) {
-  <app-page-error errorText="Failed to load transaction data" (reloadPage)="reloadPageData()" />
-} @else if (loading()) {
-  <app-transactions-skeleton />
-} @else {
-  @let summary = data().transactionSummary;
-  @let transactions = data().transactions;
-
-  <div class="grid grid-cols-1 gap-px border bg-border lg:grid-cols-12">
+<div class="grid grid-cols-1 gap-px border bg-border lg:grid-cols-12">
+  @if (summary.error()) {
+    <app-tile-error
+      class="bg-background lg:col-span-12"
+      title="Summary"
+      errorText="Failed to load the period totals"
+      (retry)="summary.reload()"
+    />
+  } @else if (summary.value(); as totals) {
     <app-transaction-amount-tile
       title="Net"
       class="bg-background lg:col-span-3"
-      [currentPeriodValue]="summary.currentPeriod.netFlow"
-      [previousPeriodValue]="summary.previousPeriod.netFlow"
+      [currentPeriodValue]="totals.currentPeriod.netFlow"
+      [previousPeriodValue]="totals.previousPeriod.netFlow"
       [previousLabel]="previousLabel()"
       pill="amount"
     />
@@ -26,8 +26,8 @@
     <app-transaction-amount-tile
       title="Income"
       class="bg-background lg:col-span-3"
-      [currentPeriodValue]="summary.currentPeriod.totalIncome"
-      [previousPeriodValue]="summary.previousPeriod.totalIncome"
+      [currentPeriodValue]="totals.currentPeriod.totalIncome"
+      [previousPeriodValue]="totals.previousPeriod.totalIncome"
       [previousLabel]="previousLabel()"
       pill="percent"
     />
@@ -35,8 +35,8 @@
     <app-transaction-amount-tile
       title="Spending"
       class="bg-background lg:col-span-3"
-      [currentPeriodValue]="summary.currentPeriod.totalSpend"
-      [previousPeriodValue]="summary.previousPeriod.totalSpend"
+      [currentPeriodValue]="totals.currentPeriod.totalSpend"
+      [previousPeriodValue]="totals.previousPeriod.totalSpend"
       [previousLabel]="previousLabel()"
       [increaseIsGood]="false"
       pill="percent"
@@ -45,34 +45,54 @@
     <app-transaction-count-tile
       title="Transactions"
       class="bg-background lg:col-span-3"
-      [currentPeriodValue]="summary.currentPeriod.totalCount"
-      [previousPeriodValue]="summary.previousPeriod.totalCount"
+      [currentPeriodValue]="totals.currentPeriod.totalCount"
+      [previousPeriodValue]="totals.previousPeriod.totalCount"
       [previousLabel]="previousLabel()"
     />
+  } @else {
+    <app-transaction-summary-skeleton class="lg:col-span-12" />
+  }
 
+  @if (accounts.error()) {
+    <app-tile-error
+      class="bg-background lg:col-span-12"
+      title="Filters"
+      errorText="Failed to load the accounts to filter by"
+      (retry)="accounts.reload()"
+    />
+  } @else {
     <app-transaction-filter-tile
       class="bg-background lg:col-span-12"
       [filters]="filters()"
-      [accounts]="data().accounts.items"
+      [accounts]="accounts.value() ?? []"
       [transactionTypes]="transactionTypes()"
       [transactionCategories]="transactionCategories()"
       (filtersChange)="updateFilters($event)"
     />
-  </div>
+  }
+</div>
 
-  @if (transactionsLoading() || transactions.items.length > 0) {
-    <div class="flex flex-col" [class.gap-4]="transactionsLoading()">
-      @if (transactionsLoading()) {
+@if (transactions.error()) {
+  <app-tile-error
+    class="border border-t-0"
+    title="Transactions"
+    errorText="Failed to load the transactions"
+    (retry)="transactions.reload()"
+  />
+} @else if (transactions.value(); as list) {
+  @if (transactions.isLoading() || list.items.length > 0) {
+    <div class="flex flex-col" [class.gap-4]="transactions.isLoading()">
+      @if (transactions.isLoading()) {
         <app-transactions-list-skeleton [numberOfSkeletons]="pageSize()" />
       } @else {
-        <app-transactions-list [transactions]="transactions.items" />
+        <app-transactions-list [transactions]="list.items" />
       }
       <app-paginator
         id="transactions-paginator"
         class="border-t px-2.5 py-3"
         [(page)]="page"
         [(pageSize)]="pageSize"
-        [totalCount]="transactions.totalCount"
+        [totalCount]="list.totalCount"
       />
     </div>
   } @else {
@@ -81,4 +101,6 @@
       <p class="text-sm">Your transactions will appear here.</p>
     </div>
   }
+} @else {
+  <app-transactions-list-skeleton [numberOfSkeletons]="pageSize()" />
 }

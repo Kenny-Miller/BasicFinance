@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SpendingOverTime } from '../../../../core/data-access/insight-client';
+import { SpendingOverTime } from '../../../../core/data-access/api-client';
 import { TodayService } from '../../../../core/time/today.service';
 import { SpendingTile } from './spending-tile';
 

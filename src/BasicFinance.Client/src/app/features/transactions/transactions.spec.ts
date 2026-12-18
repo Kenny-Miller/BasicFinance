@@ -1,140 +1,162 @@
-import { signal } from '@angular/core';
+import { Signal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
-import { AccountTypeClient } from '../../core/data-access/account-type-client';
-import { InstitutionClient } from '../../core/data-access/institution-client';
-import { TransactionCategoryClient } from '../../core/data-access/transaction-category-client';
-import { TransactionFilters } from '../../core/data-access/transaction-client';
-import { TransactionTypeClient } from '../../core/data-access/transaction-type-client';
+import {
+  Account,
+  TransactionFilters,
+  TransactionList,
+  TransactionSummaryResponse,
+} from '../../core/data-access/api-client';
+import { fakeReloadableResource } from '../../core/testing/fake-resource';
+import { DEFAULT_TIME_PERIOD, TimePeriod } from '../../shared/data/time-period';
+import { Paginator } from '../../shared/ui/paginator/paginator';
+import { TileError } from '../../shared/ui/tile-error/tile-error';
+import { TimePeriodSelector } from '../../shared/ui/time-period-selector/time-period-selector';
 import { TransactionFilterTile } from './components/transaction-filter-tile/transaction-filter-tile';
 import { Transactions } from './transactions';
-import { TransactionsService } from './transactions-service';
+import { TransactionsStore } from './transactions-store';
+
+const SUMMARY: TransactionSummaryResponse = {
+  currentStart: '',
+  currentEnd: '',
+  previousStart: '',
+  previousEnd: '',
+  currentPeriod: { totalCount: 0, totalSpend: 0, totalIncome: 0, netFlow: 0 },
+  previousPeriod: { totalCount: 0, totalSpend: 0, totalIncome: 0, netFlow: 0 },
+};
+
+const TRANSACTIONS: TransactionList = {
+  page: 1,
+  pageSize: 10,
+  pageCount: 0,
+  totalCount: 0,
+  items: [],
+};
 
 describe('Transactions', () => {
-  let updatedFilters: TransactionFilters[] = [];
+  let summary = fakeReloadableResource<TransactionSummaryResponse>();
+  let accounts = fakeReloadableResource<Account[]>();
+  let transactions = fakeReloadableResource<TransactionList>();
 
-  function service(summaryError: boolean, loading = false) {
-    return {
-      selectedTimePeriod: signal('Monthly'),
-      selectedDate: signal(new Date(2026, 10, 14)),
-      page: signal(1),
-      pageSize: signal(10),
-      filters: signal({}),
-      loading: () => loading,
-      transactionsLoading: () => false,
-      transactionTypes: () => [],
-      transactionCategories: () => [],
-      error: summaryError ? () => new Error('simulated resource error') : () => undefined,
-      data: () => ({
-        accounts: { page: 1, pageSize: 100, pageCount: 0, totalCount: 0, items: [] },
-        transactions: { page: 1, pageSize: 10, pageCount: 0, totalCount: 0, items: [] },
-        transactionSummary: {
-          currentStart: '',
-          currentEnd: '',
-          previousStart: '',
-          previousEnd: '',
-          currentPeriod: { totalCount: 0, totalSpend: 0, totalIncome: 0, netFlow: 0 },
-          previousPeriod: { totalCount: 0, totalSpend: 0, totalIncome: 0, netFlow: 0 },
-        },
-      }),
-      refetchAll: () => undefined,
-      updateFilters: (filters: TransactionFilters) => updatedFilters.push(filters),
-    };
-  }
+  // What the page passed to the store.
+  let timePeriod: Signal<TimePeriod>;
+  let date: Signal<Date>;
+  let filters: Signal<TransactionFilters>;
+  let page: Signal<number>;
 
-  async function configure(summaryError: boolean, loading = false) {
+  beforeEach(async () => {
+    summary = fakeReloadableResource();
+    accounts = fakeReloadableResource();
+    transactions = fakeReloadableResource();
+
     await TestBed.configureTestingModule({
       imports: [Transactions],
       providers: [
-        provideRouter([{ path: 'transactions', component: Transactions }]),
-        {
-          provide: TransactionsService,
-          useValue: service(summaryError, loading),
-        },
-        {
-          provide: InstitutionClient,
-          useValue: {
-            myInstitutions: () => ({
-              hasValue: () => true,
-              value: () => [],
-              error: () => null,
-              reload: () => true,
-            }),
-          },
-        },
-        {
-          provide: AccountTypeClient,
-          useValue: {
-            accountTypes: () => ({
-              hasValue: () => true,
-              value: () => [],
-              error: () => null,
-              reload: () => true,
-            }),
-          },
-        },
-        {
-          provide: TransactionTypeClient,
-          useValue: {
-            transactionTypes: () => ({
-              hasValue: () => true,
-              value: () => [],
-              error: () => null,
-              reload: () => true,
-            }),
-          },
-        },
-        {
-          provide: TransactionCategoryClient,
-          useValue: {
-            transactionCategories: () => ({
-              hasValue: () => true,
-              value: () => [],
-              error: () => null,
-              reload: () => true,
-            }),
-          },
-        },
+        provideRouter(
+          [{ path: 'transactions', component: Transactions }],
+          withComponentInputBinding(),
+        ),
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(Transactions, {
+        set: {
+          providers: [
+            {
+              provide: TransactionsStore,
+              useValue: {
+                transactionTypes: signal([]),
+                transactionCategories: signal([]),
+                summary: (period: Signal<TimePeriod>, selectedDate: Signal<Date>) => {
+                  timePeriod = period;
+                  date = selectedDate;
+                  return summary.ref;
+                },
+                accounts: () => accounts.ref,
+                transactions: (
+                  listFilters: Signal<TransactionFilters>,
+                  listPage: Signal<number>,
+                ) => {
+                  filters = listFilters;
+                  page = listPage;
+                  return transactions.ref;
+                },
+              },
+            },
+          ],
+        },
+      })
+      .compileComponents();
+  });
+
+  function render() {
+    const fixture = TestBed.createComponent(Transactions);
+    fixture.detectChanges();
+    return fixture;
   }
 
-  beforeEach(async () => {
-    updatedFilters = [];
-    await configure(false);
+  function query(fixture: { nativeElement: HTMLElement }, selector: string) {
+    return fixture.nativeElement.querySelector(selector);
+  }
+
+  it('should build the summary for the default period and today', () => {
+    render();
+
+    expect(timePeriod()).toBe(DEFAULT_TIME_PERIOD);
+    expect(date().toDateString()).toBe(new Date().toDateString());
   });
 
-  it('should create', () => {
-    const fixture = TestBed.createComponent(Transactions);
-    expect(fixture.componentInstance).toBeTruthy();
-  });
-
-  it('should name the previous period for the tiles', () => {
-    const fixture = TestBed.createComponent(Transactions);
+  it('should name the previous period for the summary tiles', () => {
+    const fixture = render();
+    summary.resolve(SUMMARY);
+    const selector = fixture.debugElement.query(By.directive(TimePeriodSelector));
+    selector.triggerEventHandler('selectedTimePeriodChange', 'Monthly');
+    selector.triggerEventHandler('selectedDateChange', new Date(2026, 10, 14));
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('in October 2026');
   });
 
-  it('should show the page skeleton until the page data has loaded', async () => {
-    TestBed.resetTestingModule();
-    await configure(false, true);
-    const fixture = TestBed.createComponent(Transactions);
-    fixture.detectChanges();
+  it('should show skeletons for the summary and the list while they load', () => {
+    const fixture = render();
 
-    expect(fixture.nativeElement.querySelector('app-transactions-skeleton')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('app-transaction-filter-tile')).toBeNull();
+    expect(query(fixture, 'app-transaction-summary-skeleton')).toBeTruthy();
+    expect(query(fixture, 'app-transactions-list-skeleton')).toBeTruthy();
   });
 
-  it('should render without throwing when a resource is in an error state', async () => {
-    await configure(true);
-    const fixture = TestBed.createComponent(Transactions);
+  it('should offer the filters before the accounts have loaded', () => {
+    const fixture = render();
 
-    expect(() => fixture.detectChanges()).not.toThrow();
-    expect(fixture.componentInstance).toBeTruthy();
+    expect(query(fixture, 'app-transaction-filter-tile')).toBeTruthy();
+  });
+
+  it('should load each tile on its own', () => {
+    const fixture = render();
+    transactions.resolve(TRANSACTIONS);
+    fixture.detectChanges();
+
+    expect(query(fixture, 'app-transaction-summary-skeleton')).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('No transactions found');
+  });
+
+  it('should retry only the tile that failed', () => {
+    const fixture = render();
+    summary.resolve(SUMMARY);
+    accounts.fail(new Error('boom'));
+    transactions.fail(new Error('boom'));
+    fixture.detectChanges();
+
+    const errors = fixture.debugElement.queryAll(By.directive(TileError));
+    expect(errors.map(error => error.componentInstance.title())).toEqual([
+      'Filters',
+      'Transactions',
+    ]);
+
+    errors[1].triggerEventHandler('retry');
+
+    expect([summary.reloads(), accounts.reloads(), transactions.reloads()]).toEqual([0, 0, 1]);
   });
 
   it('should load the filters from the URL query', async () => {
@@ -144,7 +166,7 @@ describe('Transactions', () => {
       Transactions,
     );
 
-    expect(updatedFilters.at(-1)).toEqual({
+    expect(filters()).toEqual({
       accountIds: ['a', 'b'],
       minAmount: 5,
       startDate: '2026-01-05',
@@ -154,9 +176,12 @@ describe('Transactions', () => {
 
   it('should ignore malformed query values', async () => {
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/transactions?minAmount=abc&startDate=01-05-2026', Transactions);
+    await harness.navigateByUrl(
+      '/transactions?minAmount=abc&startDate=01-05-2026&endDate=2026-01-01&endDate=2026-02-01',
+      Transactions,
+    );
 
-    expect(updatedFilters.at(-1)).toEqual({});
+    expect(filters()).toEqual({});
   });
 
   it('should write the filters to the URL query', async () => {
@@ -173,6 +198,35 @@ describe('Transactions', () => {
     await harness.fixture.whenStable();
 
     expect(TestBed.inject(Router).url).toBe('/transactions?accountIds=a&accountIds=b&search=rent');
-    expect(updatedFilters.at(-1)).toEqual({ accountIds: ['a', 'b'], search: 'rent' });
+    expect(filters()).toEqual({ accountIds: ['a', 'b'], search: 'rent' });
+  });
+
+  it('should go back to the first page when the filters change', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/transactions', Transactions);
+    transactions.resolve({
+      ...TRANSACTIONS,
+      totalCount: 50,
+      pageCount: 5,
+      items: [
+        {
+          id: '1',
+          transactionTypeName: 'Debit',
+          transactionCategoryName: 'Food',
+          accountName: 'Checking',
+          date: '2026-08-01',
+          amount: -1234,
+          description: 'Groceries',
+        },
+      ],
+    });
+    harness.detectChanges();
+
+    harness.routeDebugElement!.query(By.directive(Paginator)).triggerEventHandler('pageChange', 3);
+    expect(page()).toBe(3);
+
+    await harness.navigateByUrl('/transactions?search=rent', Transactions);
+
+    expect(page()).toBe(1);
   });
 });

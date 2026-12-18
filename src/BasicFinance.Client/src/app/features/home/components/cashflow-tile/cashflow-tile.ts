@@ -6,7 +6,7 @@ import { barY, ChartPoint, defineChart, group } from '@tanstack/charts';
 import { scaleBand } from '@tanstack/charts/scales/band';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
 
-import { CashflowOverTime, MonthlyCashflow } from '../../../../core/data-access/insight-client';
+import { CashflowOverTime, MonthlyCashflow } from '../../../../core/data-access/api-client';
 import { injectFormatters } from '../../../../shared/format/formatters';
 import { DeltaPill } from '../../../../shared/ui/delta-pill/delta-pill';
 
