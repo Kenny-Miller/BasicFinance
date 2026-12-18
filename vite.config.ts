@@ -194,6 +194,14 @@ export default defineConfig({
           'unicorn/empty-brace-spaces': 'off',
           'unicorn/no-nested-ternary': 'off',
           'unicorn/number-literal-case': 'off',
+          '@angular-eslint/component-selector': [
+            'error',
+            {
+              type: 'element',
+              prefix: 'app',
+              style: 'kebab-case',
+            },
+          ],
         },
         jsPlugins: [],
       },
@@ -224,6 +232,10 @@ export default defineConfig({
       {
         name: 'vite-plus',
         specifier: 'vite-plus/oxlint-plugin',
+      },
+      {
+        name: '@angular-eslint',
+        specifier: '@angular-eslint/eslint-plugin',
       },
     ],
     rules: {
