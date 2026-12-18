@@ -1,6 +1,7 @@
 import { ApplicationRef, resource, ResourceRef, signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
+import { fakeReloadableResource } from '../testing/fake-resource';
 import { withPreviousValue } from './with-previous-value';
 
 describe('withPreviousValue', () => {
@@ -97,6 +98,39 @@ describe('withPreviousValue', () => {
     expect(wrapped.value()).toBe('C');
   });
 
+  it('should keep the previous value while the key is unchanged', async () => {
+    const owner = signal('x');
+    const wrapped = withPreviousValue(source, owner);
+    startLoad();
+    await finishLoad('a', 'A');
+    expect(wrapped.value()).toBe('A');
+
+    param.set('b');
+    startLoad();
+
+    expect(wrapped.status()).toBe('loading');
+    expect(wrapped.value()).toBe('A');
+  });
+
+  it('should not keep the previous value once the key changes', async () => {
+    const owner = signal('x');
+    const wrapped = withPreviousValue(source, owner);
+    startLoad();
+    await finishLoad('a', 'A');
+    expect(wrapped.value()).toBe('A');
+
+    owner.set('y');
+    param.set('b');
+    startLoad();
+
+    expect(wrapped.status()).toBe('loading');
+    expect(wrapped.hasValue()).toBe(false);
+
+    await finishLoad('b', 'B');
+
+    expect(wrapped.value()).toBe('B');
+  });
+
   it('should only keep a value that was read from the wrapper', async () => {
     const wrapped = withPreviousValue(source);
     startLoad();
@@ -147,5 +181,14 @@ describe('withPreviousValue', () => {
 
     expect(wrapped.status()).toBe('resolved');
     expect(wrapped.value()).toBe('A2');
+  });
+
+  it('should reload the source', () => {
+    const fake = fakeReloadableResource<string>();
+
+    const wrapped = withPreviousValue(fake.ref);
+
+    expect(wrapped.reload()).toBe(true);
+    expect(fake.reloads()).toBe(1);
   });
 });
