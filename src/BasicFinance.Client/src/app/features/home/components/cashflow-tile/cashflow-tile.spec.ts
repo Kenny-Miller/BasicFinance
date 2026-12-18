@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CashflowOverTime } from '../../../../core/data-access/insight-client';
+import { CashflowOverTime } from '../../../../core/data-access/api-client';
 import { CashflowTile } from './cashflow-tile';
 
 function cashflow(months: [number, number, number, number][]): CashflowOverTime {

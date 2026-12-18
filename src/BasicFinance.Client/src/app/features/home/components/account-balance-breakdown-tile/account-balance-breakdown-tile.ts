@@ -1,11 +1,11 @@
 import { CurrencyPipe, PercentPipe } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 
-import { AccountType } from '../../../../core/data-access/account-type-client';
 import {
   AccountBalancesByType,
+  AccountType,
   AccountTypeBalance,
-} from '../../../../core/data-access/insight-client';
+} from '../../../../core/data-access/api-client';
 
 /** Segment colours for asset types, in order (green, blue, amber, …). */
 const ASSET_COLOURS = [
@@ -39,12 +39,9 @@ export interface BalanceSegment {
 })
 export class AccountBalanceBreakdownTile {
   readonly data = input.required<AccountBalancesByType>();
-  /** Account types, used to show names instead of codes. */
-  readonly accountTypes = input<AccountType[]>([]);
 
-  private readonly typeNames = computed(
-    () => new Map(this.accountTypes().map(type => [type.code, type.name])),
-  );
+  /** Account types keyed by code, used to show names instead of codes. */
+  readonly accountTypesByCode = input.required<ReadonlyMap<string, AccountType>>();
 
   /** Asset types with a balance, largest first; these make up the bar. */
   readonly assets = computed<BalanceSegment[]>(() => {
@@ -76,7 +73,7 @@ export class AccountBalanceBreakdownTile {
     const code = entry.accountTypeCode;
     return {
       code,
-      name: this.typeNames().get(code) ?? code,
+      name: this.accountTypesByCode().get(code)?.name ?? code,
       balance: entry.balance,
       share,
       colour,

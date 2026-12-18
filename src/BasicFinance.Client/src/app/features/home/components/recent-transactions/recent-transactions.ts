@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
-import { Transaction } from '../../../../core/data-access/transaction-client';
+import { Transaction } from '../../../../core/data-access/api-client';
 import { TransactionsList } from '../../../../shared/ui/transactions/transactions-list/transactions-list';
 
 @Component({

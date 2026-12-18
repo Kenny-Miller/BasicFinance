@@ -5,31 +5,78 @@
   </button>
 </app-page-header>
 
-@if (error()) {
-  <app-page-error
-    errorText="Failed to load your financial overview"
-    (reloadPage)="reloadPageData()"
-  />
-} @else if (data(); as homeData) {
-  <div class="grid grid-cols-1 gap-px border bg-border lg:grid-cols-12">
+<div class="grid grid-cols-1 gap-px border bg-border lg:grid-cols-12">
+  @if (networth.error()) {
+    <app-tile-error
+      class="bg-background lg:col-span-8"
+      title="Net worth"
+      errorText="Failed to load your net worth"
+      (retry)="networth.reload()"
+    />
+  } @else if (networth.value(); as data) {
     <app-net-worth-tile
       class="bg-background lg:col-span-8"
-      [data]="homeData.networthOverTime"
+      [data]="data"
       [(range)]="networthRange"
-      [refreshing]="networthRefreshing()"
+      [refreshing]="networth.isLoading()"
     />
+  } @else {
+    <app-net-worth-tile-skeleton class="bg-background lg:col-span-8" />
+  }
+
+  @if (balancesByType.error()) {
+    <app-tile-error
+      class="bg-background lg:col-span-4"
+      title="Balances"
+      errorText="Failed to load your balances"
+      (retry)="balancesByType.reload()"
+    />
+  } @else if (balancesByType.value(); as data) {
     <app-account-balance-breakdown-tile
       class="bg-background lg:col-span-4"
-      [data]="homeData.accountBalancesByType"
-      [accountTypes]="accountTypes()"
+      [data]="data"
+      [accountTypesByCode]="accountTypesByCode()"
     />
-    <app-spending-tile class="bg-background lg:col-span-6" [data]="homeData.spendingOverTime" />
-    <app-cashflow-tile class="bg-background lg:col-span-6" [data]="homeData.cashflow" />
-    <app-recent-transactions
+  } @else {
+    <app-account-balance-breakdown-tile-skeleton class="bg-background lg:col-span-4" />
+  }
+
+  @if (spending.error()) {
+    <app-tile-error
+      class="bg-background lg:col-span-6"
+      title="Spending"
+      errorText="Failed to load your spending"
+      (retry)="spending.reload()"
+    />
+  } @else if (spending.value(); as data) {
+    <app-spending-tile class="bg-background lg:col-span-6" [data]="data" />
+  } @else {
+    <app-spending-tile-skeleton class="bg-background lg:col-span-6" />
+  }
+
+  @if (cashflow.error()) {
+    <app-tile-error
+      class="bg-background lg:col-span-6"
+      title="Cash flow"
+      errorText="Failed to load your cash flow"
+      (retry)="cashflow.reload()"
+    />
+  } @else if (cashflow.value(); as data) {
+    <app-cashflow-tile class="bg-background lg:col-span-6" [data]="data" />
+  } @else {
+    <app-cashflow-tile-skeleton class="bg-background lg:col-span-6" />
+  }
+
+  @if (recentTransactions.error()) {
+    <app-tile-error
       class="bg-background lg:col-span-12"
-      [transactions]="homeData.recentTransactions.items"
+      title="Recent transactions"
+      errorText="Failed to load your recent transactions"
+      (retry)="recentTransactions.reload()"
     />
-  </div>
-} @else {
-  <app-home-skeleton />
-}
+  } @else if (recentTransactions.value(); as data) {
+    <app-recent-transactions class="bg-background lg:col-span-12" [transactions]="data" />
+  } @else {
+    <app-recent-transactions-skeleton class="bg-background lg:col-span-12" />
+  }
+</div>

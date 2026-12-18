@@ -1,15 +1,22 @@
-import { signal } from '@angular/core';
+import { Signal, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
 import { HlmSidebarService } from '@spartan-ng/helm/sidebar';
 
-import { LookbackRange } from '../../core/data-access/insight-client';
-import { PageService } from '../../core/page/page.service';
+import {
+  AccountBalancesByType,
+  CashflowOverTime,
+  LookbackRange,
+  Networth,
+  SpendingOverTime,
+  Transaction,
+} from '../../core/data-access/api-client';
+import { fakeReloadableResource } from '../../core/testing/fake-resource';
+import { NetWorthTile } from '../../shared/ui/net-worth-tile/net-worth-tile';
 import { Home } from './home';
-import { HomeService } from './home-service';
-
-type HomeData = NonNullable<ReturnType<HomeService['data']>>;
+import { HomeStore } from './home-store';
 
 const PAGE = {
   windowStart: '2026-11-01',
@@ -18,111 +25,194 @@ const PAGE = {
   nextAsOf: null,
 };
 
-const HOME_DATA: HomeData = {
-  networthOverTime: {
-    networthTimeline: [
-      { date: '2026-10-01', networth: 36000 },
-      { date: '2026-10-31', networth: 37053.63 },
-    ],
-    totalNetworth: 37053.63,
-    networthChange: 1053.63,
-    networthChangePercentage: 2.93,
-    page: PAGE,
-  },
-  accountBalancesByType: {
-    accountTypeBalances: [{ accountTypeCode: 'CHK', balance: 1000, percentChanged: 0 }],
-    totalPositiveBalance: 1000,
-    totalNegativeBalance: 0,
-    page: PAGE,
-  },
-  spendingOverTime: {
-    previousPeriodStart: '2026-10-01',
-    currentTimeline: [{ day: 1, amount: 10 }],
-    previousTimeline: [{ day: 1, amount: 12 }],
-    totalSpend: 10,
-    previousTotalSpend: 12,
-    spendChange: -2,
-    page: PAGE,
-  },
-  cashflow: {
-    cashflowTimeline: [{ year: 2026, month: 10, income: 4000, spend: 3000, net: 1000 }],
-    totalIncome: 4000,
-    totalSpend: 3000,
-    netCashflow: 1000,
-    page: PAGE,
-  },
-  recentTransactions: { items: [], page: 1, pageSize: 5, pageCount: 0, totalCount: 0 },
+const NETWORTH: Networth = {
+  networthTimeline: [
+    { date: '2026-10-01', networth: 36000 },
+    { date: '2026-10-31', networth: 37053.63 },
+  ],
+  totalNetworth: 37053.63,
+  networthChange: 1053.63,
+  networthChangePercentage: 2.93,
+  page: PAGE,
 };
+
+const BALANCES: AccountBalancesByType = {
+  accountTypeBalances: [{ accountTypeCode: 'CHK', balance: 1000, percentChanged: 0 }],
+  totalPositiveBalance: 1000,
+  totalNegativeBalance: 0,
+  page: PAGE,
+};
+
+const SPENDING: SpendingOverTime = {
+  previousPeriodStart: '2026-10-01',
+  currentTimeline: [{ day: 1, amount: 10 }],
+  previousTimeline: [{ day: 1, amount: 12 }],
+  totalSpend: 10,
+  previousTotalSpend: 12,
+  spendChange: -2,
+  page: PAGE,
+};
+
+const CASHFLOW: CashflowOverTime = {
+  cashflowTimeline: [{ year: 2026, month: 10, income: 4000, spend: 3000, net: 1000 }],
+  totalIncome: 4000,
+  totalSpend: 3000,
+  netCashflow: 1000,
+  page: PAGE,
+};
+
+const RECENT_TRANSACTIONS: Transaction[] = [];
+
+const TILES = [
+  'app-net-worth-tile',
+  'app-account-balance-breakdown-tile',
+  'app-spending-tile',
+  'app-cashflow-tile',
+  'app-recent-transactions',
+];
 
 describe('Home', () => {
   let fixture: ComponentFixture<Home>;
-  let error: ReturnType<typeof signal<Error | undefined>>;
-  let data: ReturnType<typeof signal<HomeData | undefined>>;
-  let refetches: number;
+  let networth = fakeReloadableResource<Networth>();
+  let balances = fakeReloadableResource<AccountBalancesByType>();
+  let spending = fakeReloadableResource<SpendingOverTime>();
+  let cashflow = fakeReloadableResource<CashflowOverTime>();
+  let recentTransactions = fakeReloadableResource<Transaction[]>();
+  /** The range the page passed to the store's net worth tile. */
+  let networthRange: Signal<LookbackRange>;
 
   const element = (): HTMLElement => fixture.nativeElement as HTMLElement;
 
+  /** The tag names of the grid's cells, in order. */
+  const cells = (): string[] =>
+    Array.from(element().querySelectorAll(':scope > div > *')).map(cell =>
+      cell.tagName.toLowerCase(),
+    );
+
+  function resolveAll() {
+    networth.resolve(NETWORTH);
+    balances.resolve(BALANCES);
+    spending.resolve(SPENDING);
+    cashflow.resolve(CASHFLOW);
+    recentTransactions.resolve(RECENT_TRANSACTIONS);
+  }
+
   beforeEach(async () => {
-    error = signal<Error | undefined>(undefined);
-    data = signal<HomeData | undefined>(undefined);
-    refetches = 0;
+    networth = fakeReloadableResource();
+    balances = fakeReloadableResource();
+    spending = fakeReloadableResource();
+    cashflow = fakeReloadableResource();
+    recentTransactions = fakeReloadableResource();
 
     await TestBed.configureTestingModule({
       imports: [Home],
       providers: [
         provideRouter([]),
         { provide: HlmSidebarService, useValue: { isMobile: signal(false) } },
-        { provide: PageService, useValue: { accountTypes: signal([]) } },
-        {
-          provide: HomeService,
-          useValue: {
-            error,
-            data,
-            networthLookbackRange: signal<LookbackRange>('OneYear'),
-            networthRefreshing: signal(false),
-            refetchAll: () => {
-              refetches++;
-            },
-          },
-        },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(Home, {
+        add: {
+          providers: [
+            {
+              provide: HomeStore,
+              useValue: {
+                accountTypesByCode: signal(new Map()),
+                networth: (range: Signal<LookbackRange>) => {
+                  networthRange = range;
+                  return networth.ref;
+                },
+                balancesByType: () => balances.ref,
+                spending: () => spending.ref,
+                cashflow: () => cashflow.ref,
+                recentTransactions: () => recentTransactions.ref,
+              },
+            },
+          ],
+        },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(Home);
   });
 
-  it('shows the skeleton while data loads', async () => {
+  it('shows a skeleton for every tile while they load', async () => {
     await fixture.whenStable();
 
-    expect(element().querySelector('app-home-skeleton')).not.toBeNull();
-    expect(element().querySelector('app-net-worth-tile')).toBeNull();
+    expect(cells()).toEqual(TILES.map(tile => `${tile}-skeleton`));
   });
 
-  it('shows an error with a retry button that refetches everything', async () => {
-    error.set(new Error('boom'));
+  it('renders each tile as soon as its own data loads', async () => {
+    cashflow.resolve(CASHFLOW);
     await fixture.whenStable();
 
-    const alert = element().querySelector('[role="alert"]');
-    expect(alert?.textContent).toContain('Failed to load your financial overview');
-
-    alert?.querySelector('button')?.click();
-    expect(refetches).toBe(1);
+    expect(cells()).toEqual([
+      'app-net-worth-tile-skeleton',
+      'app-account-balance-breakdown-tile-skeleton',
+      'app-spending-tile-skeleton',
+      'app-cashflow-tile',
+      'app-recent-transactions-skeleton',
+    ]);
   });
 
-  it('renders every tile once data has loaded', async () => {
-    data.set(HOME_DATA);
+  it('renders every tile once all data has loaded', async () => {
+    resolveAll();
     await fixture.whenStable();
 
-    const tiles = Array.from(element().querySelectorAll(':scope > div > *')).map(tile =>
-      tile.tagName.toLowerCase(),
-    );
-    expect(tiles).toEqual([
+    expect(cells()).toEqual(TILES);
+  });
+
+  it('shows an error in the failed tile only, with a retry that reloads just that tile', async () => {
+    resolveAll();
+    cashflow.fail(new Error('boom'));
+    await fixture.whenStable();
+
+    expect(cells()).toEqual([
       'app-net-worth-tile',
       'app-account-balance-breakdown-tile',
       'app-spending-tile',
-      'app-cashflow-tile',
+      'app-tile-error',
       'app-recent-transactions',
     ]);
-    expect(element().querySelector('app-home-skeleton')).toBeNull();
+    const alert = element().querySelector('app-tile-error [role="alert"]');
+    expect(alert?.textContent).toContain('Failed to load your cash flow');
+
+    alert?.querySelector('button')?.click();
+
+    expect(cashflow.reloads()).toBe(1);
+    expect(networth.reloads()).toBe(0);
+    expect(spending.reloads()).toBe(0);
+  });
+
+  it('reloads the net worth source when its retry is clicked', async () => {
+    networth.fail(new Error('boom'));
+    await fixture.whenStable();
+
+    element().querySelector<HTMLButtonElement>('app-tile-error button')?.click();
+
+    expect(networth.reloads()).toBe(1);
+  });
+
+  it('dims the net worth tile while it loads again', async () => {
+    resolveAll();
+    await fixture.whenStable();
+
+    networth.reloading(NETWORTH);
+    await fixture.whenStable();
+
+    expect(element().querySelector('app-net-worth-tile')).not.toBeNull();
+    expect(element().querySelector('app-net-worth-tile [aria-busy="true"]')).not.toBeNull();
+  });
+
+  it('starts the net worth tile at one year and follows the range picked on it', async () => {
+    resolveAll();
+    await fixture.whenStable();
+    expect(networthRange()).toBe('OneYear');
+
+    fixture.debugElement
+      .query(By.directive(NetWorthTile))
+      .triggerEventHandler('rangeChange', 'SixMonths');
+
+    expect(networthRange()).toBe('SixMonths');
   });
 });

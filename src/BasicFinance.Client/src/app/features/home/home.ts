@@ -1,48 +1,55 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideRefreshCw } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
-import { PageService } from '../../core/page/page.service';
-import { AppPageError } from '../../shared/ui/app-page-error/app-page-error';
+import { LookbackRange } from '../../core/data-access/api-client';
 import { AppPageHeader } from '../../shared/ui/app-page-header/app-page-header';
+import { NetWorthTileSkeleton } from '../../shared/ui/net-worth-tile-skeleton/net-worth-tile-skeleton';
+import { NetWorthTile } from '../../shared/ui/net-worth-tile/net-worth-tile';
+import { TileError } from '../../shared/ui/tile-error/tile-error';
+import { AccountBalanceBreakdownTileSkeleton } from './components/account-balance-breakdown-tile-skeleton/account-balance-breakdown-tile-skeleton';
 import { AccountBalanceBreakdownTile } from './components/account-balance-breakdown-tile/account-balance-breakdown-tile';
+import { CashflowTileSkeleton } from './components/cashflow-tile-skeleton/cashflow-tile-skeleton';
 import { CashflowTile } from './components/cashflow-tile/cashflow-tile';
-import { HomeSkeleton } from './components/home-skeleton/home-skeleton';
-import { NetWorthTile } from './components/net-worth-tile/net-worth-tile';
+import { RecentTransactionsSkeleton } from './components/recent-transactions-skeleton/recent-transactions-skeleton';
 import { RecentTransactions } from './components/recent-transactions/recent-transactions';
+import { SpendingTileSkeleton } from './components/spending-tile-skeleton/spending-tile-skeleton';
 import { SpendingTile } from './components/spending-tile/spending-tile';
-import { HomeService } from './home-service';
+import { HomeStore } from './home-store';
 
 @Component({
   selector: 'app-home',
   imports: [
     AccountBalanceBreakdownTile,
-    AppPageError,
+    AccountBalanceBreakdownTileSkeleton,
     AppPageHeader,
     CashflowTile,
+    CashflowTileSkeleton,
     HlmButtonImports,
-    HomeSkeleton,
     NetWorthTile,
+    NetWorthTileSkeleton,
     NgIcon,
     RecentTransactions,
+    RecentTransactionsSkeleton,
     SpendingTile,
+    SpendingTileSkeleton,
+    TileError,
   ],
-  providers: [provideIcons({ lucideRefreshCw })],
+  providers: [HomeStore, provideIcons({ lucideRefreshCw })],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
-  private readonly homeService = inject(HomeService);
-  readonly accountTypes = inject(PageService).accountTypes;
+  private readonly store = inject(HomeStore);
 
-  readonly networthRange = this.homeService.networthLookbackRange;
-  readonly networthRefreshing = this.homeService.networthRefreshing;
-  readonly data = this.homeService.data;
-  readonly error = this.homeService.error;
+  protected readonly networthRange = signal<LookbackRange>('OneYear');
 
-  reloadPageData(): void {
-    this.homeService.refetchAll();
-  }
+  protected readonly accountTypesByCode = this.store.accountTypesByCode;
+  protected readonly networth = this.store.networth(this.networthRange);
+  protected readonly balancesByType = this.store.balancesByType();
+  protected readonly spending = this.store.spending();
+  protected readonly cashflow = this.store.cashflow();
+  protected readonly recentTransactions = this.store.recentTransactions();
 }

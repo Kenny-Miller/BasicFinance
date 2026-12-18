@@ -1,14 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AccountType } from '../../../../core/data-access/account-type-client';
-import { AccountBalancesByType } from '../../../../core/data-access/insight-client';
+import { AccountBalancesByType, AccountType } from '../../../../core/data-access/api-client';
 import { AccountBalanceBreakdownTile } from './account-balance-breakdown-tile';
 
 const ACCOUNT_TYPES: AccountType[] = [
-  { id: 1, code: 'CHK', name: 'Cash', isLiability: false },
-  { id: 2, code: 'INV', name: 'Investments', isLiability: false },
-  { id: 3, code: 'CC', name: 'Credit cards', isLiability: true },
-  { id: 4, code: 'LOAN', name: 'Loans', isLiability: true },
+  { code: 'CHK', name: 'Cash', isLiability: false },
+  { code: 'INV', name: 'Investments', isLiability: false },
+  { code: 'CC', name: 'Credit cards', isLiability: true },
+  { code: 'LOAN', name: 'Loans', isLiability: true },
 ];
 
 function balances(entries: [string, number][]): AccountBalancesByType {
@@ -30,7 +29,10 @@ describe('AccountBalanceBreakdownTile', () => {
 
   async function render(data: AccountBalancesByType): Promise<HTMLElement> {
     fixture.componentRef.setInput('data', data);
-    fixture.componentRef.setInput('accountTypes', ACCOUNT_TYPES);
+    fixture.componentRef.setInput(
+      'accountTypesByCode',
+      new Map(ACCOUNT_TYPES.map(type => [type.code, type])),
+    );
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   }
