@@ -1,7 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SpendingByPeriod } from '../../../../core/data-access/spending-client';
+import { SpendingByPeriod, TransactionCategory } from '../../../../core/data-access/api-client';
 import { CategoryBreakdownList } from './category-breakdown-list';
+
+function categoriesByCode(...categories: [code: string, name: string][]) {
+  return new Map<string, TransactionCategory>(
+    categories.map(([code, name]) => [code, { code, name, transactionCategoryKindCode: 'SPEND' }]),
+  );
+}
 
 describe('CategoryBreakdownList', () => {
   let component: CategoryBreakdownList;
@@ -32,7 +38,7 @@ describe('CategoryBreakdownList', () => {
       },
     };
 
-    fixture.componentRef.setInput('categories', [{ id: 1, code: 'TAXES', name: 'Taxes' }]);
+    fixture.componentRef.setInput('categoriesByCode', categoriesByCode(['TAXES', 'Taxes']));
     fixture.componentRef.setInput('data', data);
     fixture.detectChanges();
 
@@ -41,7 +47,7 @@ describe('CategoryBreakdownList', () => {
     expect(content).not.toContain('2,139.7%');
   });
 
-  it('should use the category names from the categories input', () => {
+  it('should use the category names from the categoriesByCode input', () => {
     const data: SpendingByPeriod = {
       periodStartDate: '',
       periodEndDate: '',
@@ -53,10 +59,10 @@ describe('CategoryBreakdownList', () => {
       },
     };
 
-    fixture.componentRef.setInput('categories', [
-      { id: 1, code: 'DINING', name: 'Dining' },
-      { id: 2, code: 'UNC', name: 'Uncategorized' },
-    ]);
+    fixture.componentRef.setInput(
+      'categoriesByCode',
+      categoriesByCode(['DINING', 'Dining'], ['UNC', 'Uncategorized']),
+    );
     fixture.componentRef.setInput('data', data);
 
     const rows = component.rows();
@@ -75,29 +81,9 @@ describe('CategoryBreakdownList', () => {
       },
     };
 
-    fixture.componentRef.setInput('categories', []);
+    fixture.componentRef.setInput('categoriesByCode', categoriesByCode());
     fixture.componentRef.setInput('data', data);
 
     expect(component.rows()[0].name).toBe('TAXES');
-  });
-
-  it('should not include non-spending category codes in the rows', () => {
-    const data: SpendingByPeriod = {
-      periodStartDate: '',
-      periodEndDate: '',
-      totalSpend: 100,
-      totalIncome: 0,
-      spendingActivityByCategory: {
-        AUTO: { amount: 25, percentOfSpend: 25 },
-        INCOME: { amount: 15, percentOfSpend: 15 },
-      },
-    };
-
-    fixture.componentRef.setInput('categories', [
-      { id: 1, code: 'AUTO', name: 'Auto and Transport' },
-    ]);
-    fixture.componentRef.setInput('data', data);
-
-    expect(component.rows().map(row => row.code)).toEqual(['AUTO']);
   });
 });

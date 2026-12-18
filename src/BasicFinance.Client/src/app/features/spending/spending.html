@@ -6,19 +6,17 @@
 </app-page-header>
 
 <main class="flex flex-col gap-4 p-4">
-  @if (loading()) {
-    <app-spending-skeleton />
-  } @else if (error()) {
-    <div class="flex flex-col items-center justify-center py-8 text-muted-foreground">
-      <p class="text-lg font-medium">Failed to load spending data</p>
-      <button hlmBtn variant="outline" class="mt-2" (click)="refetchAll()">Retry</button>
-    </div>
-  } @else {
-    <app-spending-summary-tile
-      [totalIncome]="data().totalIncome"
-      [totalSpend]="data().totalSpend"
+  @if (spending.error()) {
+    <app-tile-error
+      title="Spending"
+      errorText="Failed to load spending data"
+      (retry)="spending.reload()"
     />
+  } @else if (spending.value(); as data) {
+    <app-spending-summary-tile [totalIncome]="data.totalIncome" [totalSpend]="data.totalSpend" />
 
-    <app-category-breakdown-list [data]="data()" [categories]="categories()" />
+    <app-category-breakdown-list [data]="data" [categoriesByCode]="categoriesByCode()" />
+  } @else {
+    <app-spending-skeleton />
   }
 </main>
