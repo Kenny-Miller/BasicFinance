@@ -1,0 +1,40 @@
+<section class="flex flex-col gap-4 p-6">
+  <div class="flex items-center justify-between gap-4">
+    <h2 class="text-sm font-semibold text-muted-foreground uppercase">Activity</h2>
+    <a
+      hlmBtn
+      variant="link"
+      size="sm"
+      routerLink="/Transactions"
+      [queryParams]="transactionsQueryParams()"
+    >
+      Open in Transactions
+      <ng-icon name="lucideChevronRight" />
+    </a>
+  </div>
+
+  @if (accountTypeTabs().length > 1) {
+    <hlm-toggle-group
+      class="flex-wrap"
+      type="single"
+      spacing="4"
+      aria-label="Activity account type"
+      [nullable]="false"
+      [value]="selectedTab()"
+      (valueChange)="selectTab($event)"
+    >
+      <button hlmToggleGroupItem size="sm" [value]="allAccounts">All accounts</button>
+      @for (tab of accountTypeTabs(); track tab.code) {
+        <button hlmToggleGroupItem size="sm" [value]="tab.code">{{ tab.name }}</button>
+      }
+    </hlm-toggle-group>
+  }
+
+  <div class="transition-opacity" [class.opacity-60]="refreshing()" [attr.aria-busy]="refreshing()">
+    @if (transactions().length > 0) {
+      <app-transactions-list [transactions]="transactions()" />
+    } @else {
+      <p class="py-8 text-sm text-muted-foreground">No transactions yet.</p>
+    }
+  </div>
+</section>

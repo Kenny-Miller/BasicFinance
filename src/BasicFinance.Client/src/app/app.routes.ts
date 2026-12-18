@@ -1,8 +1,8 @@
 import { Routes } from '@angular/router';
 
 import { authGuard } from './core/auth/auth.guard';
-import { Account } from './features/account/account';
 import { Home } from './features/home/home';
+import { Institution } from './features/institution/institution';
 import { Settings } from './features/settings/settings';
 import { Spending } from './features/spending/spending';
 import { Transactions } from './features/transactions/transactions';
@@ -23,10 +23,10 @@ export const routes: Routes = [
     title: 'Settings',
   },
   {
-    path: 'Accounts/:institutionId',
-    component: Account,
+    path: 'Institutions/:institutionId',
+    component: Institution,
     canActivate: [authGuard],
-    title: 'Account',
+    title: 'Institution',
   },
   { path: '**', component: Home, canActivate: [authGuard], title: 'Home' },
 ];

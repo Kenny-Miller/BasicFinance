@@ -1,0 +1,72 @@
+<app-page-header [pageTitle]="institution()?.name ?? 'Institution'">
+  <ng-container appPageHeaderMedia>
+    @if (institution(); as institution) {
+      <app-institution-avatar [name]="institution.name" [logoUrl]="institution.logoUrl" />
+    }
+  </ng-container>
+</app-page-header>
+
+@if (notFound()) {
+  <div hlmEmpty>
+    <div hlmEmptyHeader>
+      <p hlmEmptyTitle>Institution not found</p>
+      <p hlmEmptyDescription>It may have been removed, or the link is out of date.</p>
+    </div>
+    <div hlmEmptyContent>
+      <a hlmBtn variant="outline" routerLink="/">Go to Home</a>
+    </div>
+  </div>
+} @else {
+  <div class="grid grid-cols-1 gap-px border bg-border lg:grid-cols-12">
+    @if (networth.error()) {
+      <app-tile-error
+        class="bg-background lg:col-span-8"
+        title="Net worth"
+        errorText="Failed to load the balance history"
+        (retry)="networth.reload()"
+      />
+    } @else if (networth.value(); as data) {
+      <app-net-worth-tile
+        class="bg-background lg:col-span-8"
+        [title]="'Total at ' + (institution()?.name ?? '')"
+        [data]="data"
+        [(range)]="networthRange"
+        [refreshing]="networth.isLoading()"
+      />
+    } @else {
+      <app-net-worth-tile-skeleton class="bg-background lg:col-span-8" />
+    }
+
+    @if (accounts.error()) {
+      <app-tile-error
+        class="bg-background lg:col-span-4"
+        title="Accounts"
+        errorText="Failed to load the accounts"
+        (retry)="accounts.reload()"
+      />
+    } @else if (accounts.value(); as data) {
+      <app-institution-accounts-tile class="bg-background lg:col-span-4" [accounts]="data" />
+    } @else {
+      <app-institution-accounts-tile-skeleton class="bg-background lg:col-span-4" />
+    }
+
+    @if (activity.error()) {
+      <app-tile-error
+        class="bg-background lg:col-span-12"
+        title="Activity"
+        errorText="Failed to load the activity"
+        (retry)="activity.reload()"
+      />
+    } @else if (activity.value(); as data) {
+      <app-institution-activity-tile
+        class="bg-background lg:col-span-12"
+        [accounts]="data.accounts"
+        [transactions]="data.transactions"
+        [refreshing]="activity.isLoading()"
+        [(accountTypeCode)]="accountTypeCode"
+      />
+    } @else {
+      <app-institution-activity-tile-skeleton class="bg-background lg:col-span-12" />
+    }
+  </div>
+}
