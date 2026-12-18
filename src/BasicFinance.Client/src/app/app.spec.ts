@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideZonelessChangeDetection, WritableSignal, signal } from '@angular/core';
+import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -7,17 +7,24 @@ import { provideRouter } from '@angular/router';
 import { vi } from 'vite-plus/test';
 
 import { App } from './app';
-import { GetMyInstitutionsResponse } from './core/api/generated';
-import { AccountTypeClient } from './core/data-access/account-type-client';
-import { InstitutionClient } from './core/data-access/institution-client';
-import { TransactionCategoryClient } from './core/data-access/transaction-category-client';
-import { TransactionTypeClient } from './core/data-access/transaction-type-client';
+import { MyInstitution } from './core/data-access/api-client';
+import { GlobalStore, GlobalStoreStatus } from './core/store/global-store';
 
 describe('App', () => {
-  let institutions: WritableSignal<GetMyInstitutionsResponse[] | null>;
+  let status: ReturnType<typeof signal<GlobalStoreStatus>>;
+  let institutions: ReturnType<typeof signal<MyInstitution[]>>;
+  let retries: number;
+
+  /** Finishes loading the global data with the given institutions. */
+  function setInstitutions(value: MyInstitution[]) {
+    institutions.set(value);
+    status.set('ready');
+  }
 
   beforeEach(async () => {
-    institutions = signal<GetMyInstitutionsResponse[] | null>(null);
+    status = signal<GlobalStoreStatus>('loading');
+    institutions = signal<MyInstitution[]>([]);
+    retries = 0;
 
     await TestBed.configureTestingModule({
       imports: [App],
@@ -26,47 +33,11 @@ describe('App', () => {
         provideRouter([]),
         provideHttpClient(),
         {
-          provide: InstitutionClient,
+          provide: GlobalStore,
           useValue: {
-            myInstitutions: () => ({
-              hasValue: () => institutions() !== null,
-              value: () => institutions(),
-              error: () => null,
-              reload: () => true,
-            }),
-          },
-        },
-        {
-          provide: AccountTypeClient,
-          useValue: {
-            accountTypes: () => ({
-              hasValue: () => true,
-              value: () => [],
-              error: () => null,
-              reload: () => true,
-            }),
-          },
-        },
-        {
-          provide: TransactionTypeClient,
-          useValue: {
-            transactionTypes: () => ({
-              hasValue: () => true,
-              value: () => [],
-              error: () => null,
-              reload: () => true,
-            }),
-          },
-        },
-        {
-          provide: TransactionCategoryClient,
-          useValue: {
-            transactionCategories: () => ({
-              hasValue: () => true,
-              value: () => [],
-              error: () => null,
-              reload: () => true,
-            }),
+            status,
+            institutions,
+            retry: () => retries++,
           },
         },
       ],
@@ -79,53 +50,46 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should start without account navigation items', () => {
-    const app = TestBed.createComponent(App).componentInstance;
+  it('should not render the routed page while the global data loads', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
 
-    expect(app.accountNavigationItems()).toEqual([]);
+    const main = fixture.debugElement.query(By.css('main'));
+    expect(main.query(By.css('router-outlet'))).toBeNull();
+    expect(main.attributes['aria-busy']).toBe('true');
   });
 
-  it("should build account navigation items from the user's institutions", () => {
-    const app = TestBed.createComponent(App).componentInstance;
+  it('should render the routed page once the global data loads', () => {
+    const fixture = TestBed.createComponent(App);
+    setInstitutions([]);
+    fixture.detectChanges();
 
-    institutions.set([
-      {
-        institutionId: 1,
-        institutionCode: 'WF',
-        name: 'Wells Fargo',
-        logoUrl: null,
-        activeAccounts: 2,
-        totalBalance: 1200.5,
-      },
-      {
-        institutionId: 2,
-        institutionCode: 'CHAS',
-        name: 'Chase',
-        logoUrl: 'https://example.com/chase.png',
-        activeAccounts: 1,
-        totalBalance: 400,
-      },
-    ]);
-
-    expect(app.accountNavigationItems()).toEqual([
-      {
-        label: 'Wells Fargo',
-        icon: 'lucideLandmark',
-        routerLink: 'Accounts/1',
-        activeAccounts: 2,
-        totalBalance: 1200.5,
-      },
-      {
-        label: 'Chase',
-        icon: 'lucideLandmark',
-        routerLink: 'Accounts/2',
-        activeAccounts: 1,
-        totalBalance: 400,
-      },
-    ]);
+    const main = fixture.debugElement.query(By.css('main'));
+    expect(main.query(By.css('router-outlet'))).not.toBeNull();
+    expect(main.attributes['aria-busy']).toBe('false');
   });
 
-  it('should show a skeleton for the account navigation items while institutions are loading', () => {
+  it('should show an error with a retry when the global data fails', () => {
+    const fixture = TestBed.createComponent(App);
+    status.set('error');
+    fixture.detectChanges();
+
+    const alert = fixture.debugElement.query(By.css('main [role="alert"]'));
+    expect(alert.nativeElement.textContent).toContain('Failed to load your data');
+    expect(fixture.debugElement.query(By.css('router-outlet'))).toBeNull();
+
+    alert.query(By.css('button')).nativeElement.click();
+    expect(retries).toBe(1);
+  });
+
+  it('should not throw when the global data fails to load', () => {
+    status.set('error');
+    const fixture = TestBed.createComponent(App);
+
+    expect(() => fixture.detectChanges()).not.toThrow();
+  });
+
+  it('should show a skeleton for the institution navigation items while institutions are loading', () => {
     const matchMediaSpy = forceDesktopSidebarLayout();
 
     try {
@@ -142,13 +106,13 @@ describe('App', () => {
     }
   });
 
-  it('should render an account navigation item for each institution', () => {
+  it('should render an institution navigation item for each institution', () => {
     const matchMediaSpy = forceDesktopSidebarLayout();
 
     try {
       const fixture = TestBed.createComponent(App);
 
-      institutions.set([
+      setInstitutions([
         {
           institutionId: 7,
           institutionCode: 'DISC',
@@ -157,15 +121,26 @@ describe('App', () => {
           activeAccounts: 1,
           totalBalance: 750.25,
         },
+        {
+          institutionId: 2,
+          institutionCode: 'CHAS',
+          name: 'Chase',
+          logoUrl: 'https://example.com/chase.png',
+          activeAccounts: 3,
+          totalBalance: 400,
+        },
       ]);
       fixture.detectChanges();
 
       const text = fixture.nativeElement.textContent;
-      expect(text).toContain('Institutions');
       expect(text).toContain('Discover');
+      expect(text).toContain('1 accounts');
+      expect(text).toContain('$750.25');
+      expect(text).toContain('Chase');
+      expect(text).toContain('3 accounts');
 
-      const accountLink = fixture.debugElement.query(By.css('a[href*="Accounts/7"]'));
-      expect(accountLink).toBeTruthy();
+      expect(fixture.debugElement.query(By.css('a[href*="Institutions/7"]'))).toBeTruthy();
+      expect(fixture.debugElement.query(By.css('a[href*="Institutions/2"]'))).toBeTruthy();
 
       const skeletons = fixture.debugElement.queryAll(
         By.css('[data-slot="sidebar-menu-skeleton"]'),

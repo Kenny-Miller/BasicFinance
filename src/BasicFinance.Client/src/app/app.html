@@ -40,24 +40,12 @@
           </ul>
         </div>
       </hlm-sidebar-group>
-
-      @if (institutionsLoading()) {
+      @if (status() === 'ready') {
         <hlm-sidebar-group>
           <div hlmSidebarGroupLabel>Institutions</div>
           <div hlmSidebarGroupContent>
             <ul hlmSidebarMenu>
-              @for (i of [0, 1, 2]; track i) {
-                <hlm-sidebar-menu-skeleton [showIcon]="true" />
-              }
-            </ul>
-          </div>
-        </hlm-sidebar-group>
-      } @else if (accountNavigationItems().length > 0) {
-        <hlm-sidebar-group>
-          <div hlmSidebarGroupLabel>Institutions</div>
-          <div hlmSidebarGroupContent>
-            <ul hlmSidebarMenu>
-              @for (item of accountNavigationItems(); track item.label) {
+              @for (item of institutions(); track item.routerLink) {
                 <li hlmSidebarMenuItem>
                   <a
                     hlmSidebarMenuButton
@@ -67,7 +55,7 @@
                     [isActive]="rla.isActive"
                     [routerLinkActiveOptions]="{ exact: true }"
                   >
-                    <app-institution-avatar [name]="item.label"></app-institution-avatar>
+                    <app-institution-avatar [name]="item.label" [logoUrl]="item.logoUrl" />
                     <div>
                       <div class="truncate">{{ item.label }}</div>
                       <div class="text-xs text-muted-foreground">
@@ -93,6 +81,17 @@
                   <span>Add institution</span>
                 </a>
               </li>
+            </ul>
+          </div>
+        </hlm-sidebar-group>
+      } @else {
+        <hlm-sidebar-group>
+          <div hlmSidebarGroupLabel>Institutions</div>
+          <div hlmSidebarGroupContent>
+            <ul hlmSidebarMenu>
+              @for (i of [0, 1, 2]; track i) {
+                <hlm-sidebar-menu-skeleton [showIcon]="true" />
+              }
             </ul>
           </div>
         </hlm-sidebar-group>
@@ -139,7 +138,14 @@
       </ul>
     </hlm-sidebar-footer>
   </hlm-sidebar>
-  <main hlmSidebarInset variant="inset">
-    <router-outlet />
+  <main hlmSidebarInset variant="inset" [attr.aria-busy]="status() === 'loading'">
+    @switch (status()) {
+      @case ('error') {
+        <app-page-error errorText="Failed to load your data" (reloadPage)="retry()" />
+      }
+      @case ('ready') {
+        <router-outlet />
+      }
+    }
   </main>
 </hlm-sidebar-wrapper>
