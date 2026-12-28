@@ -1,7 +1,6 @@
 ﻿using BasicFinance.Api.Common.Authentication;
 using BasicFinance.Infrastructure;
 using BasicFinance.Infrastructure.Entities;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Wolverine.Http;
@@ -35,7 +34,6 @@ namespace BasicFinance.Api.Features.Spreadsheets
         /// Returns <see cref="Ok"/> when the specified <see cref="UserGoogleSpreadsheet"/> exists,
         /// or <see cref="NotFound"/> when the specified <see cref="UserGoogleSpreadsheet"/> could not be retrieved.
         /// </returns>
-        [Authorize]
         [WolverineGet("api/spreadsheets/{userGoogleSpreadsheetId:guid}")]
         public static async Task<Results<Ok<UserGoogleSpreadSheetResponse>, NotFound<string>>> HandleAsync(
             Guid userGoogleSpreadsheetId,

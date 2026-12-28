@@ -2,7 +2,6 @@ using BasicFinance.Api.Common.Authentication;
 using BasicFinance.Domain.Enums;
 using BasicFinance.Domain.Extensions;
 using BasicFinance.Infrastructure;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -69,7 +68,6 @@ public static class GetAccountBalancesByAccount
     /// <param name="dbContext">Application <see cref="AppDbContext"/> used to query persisted data.</param>
     /// <param name="cancellationToken">Cancellation token for the request.</param>
     /// <returns>Returns <see cref="Ok{TValue}"/> with one <see cref="AccountBalance"/> per account.</returns>
-    [Authorize]
     [WolverineGet("api/insights/account-balances/by-account")]
     public static async Task<Ok<GetAccountBalancesByAccountResponse>> HandleAsync(
         [FromQuery] GetAccountBalancesByAccountRequest request,

@@ -4,7 +4,6 @@ using BasicFinance.Infrastructure;
 using BasicFinance.Infrastructure.Clients;
 using BasicFinance.Infrastructure.Entities;
 using FluentValidation;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -64,7 +63,6 @@ namespace BasicFinance.Api.Features.Spreadsheets
         /// a <see cref="NotFound"/> when the specified Google Spreadsheet could not be found or accessed, or
         /// a <see cref="Conflict"/> when the specified Google Spreadsheet is already associated with the authenticated user.
         /// </returns>
-        [Authorize]
         [WolverinePost("api/spreadsheets")]
         public static async Task<Results<Created<UserGoogleSpreadSheetResponse>, NotFound<string>, Conflict<string>>> HandleAsync(
             [FromHeader(Name = "x-google-auth-token")] string googleApiToken,

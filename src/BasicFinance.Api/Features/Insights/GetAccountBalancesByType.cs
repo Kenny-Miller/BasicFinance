@@ -2,7 +2,6 @@
 using BasicFinance.Domain.Enums;
 using BasicFinance.Domain.Extensions;
 using BasicFinance.Infrastructure;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -63,7 +62,6 @@ public static class GetAccountBalancesByType
     /// <param name="dbContext">Application <see cref="AppDbContext"/> used to query persisted data.</param>
     /// <param name="cancellationToken">Cancellation token for the request.</param>
     /// <returns>Returns <see cref="Ok{TValue}"/> with the balances by account type and the totals.</returns>
-    [Authorize]
     [WolverineGet("api/insights/account-balances/by-type")]
     public static async Task<Ok<GetAccountBalancesByTypeResponse>> HandleAsync(
         [FromQuery] GetAccountBalancesByTypeRequest request,

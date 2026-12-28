@@ -2,7 +2,6 @@ using BasicFinance.Api.Common.Authentication;
 using BasicFinance.Domain.Enums;
 using BasicFinance.Domain.Extensions;
 using BasicFinance.Infrastructure;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -96,7 +95,6 @@ namespace BasicFinance.Api.Features.Accounts
         /// Returns <see cref="Ok{TValue}"/> with the balance summary when successful.
         /// Unrecognized time period values fall back to <see cref="TimePeriod.Monthly"/>.
         /// </returns>
-        [Authorize]
         [WolverineGet("api/accounts/balance-summary")]
         public static async Task<Ok<AccountBalanceSummaryResponse>> HandleAsync(
             [FromQuery] Request request,

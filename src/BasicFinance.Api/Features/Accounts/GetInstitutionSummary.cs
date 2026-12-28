@@ -2,7 +2,6 @@ using BasicFinance.Api.Common.Authentication;
 using BasicFinance.Domain.Enums;
 using BasicFinance.Domain.Extensions;
 using BasicFinance.Infrastructure;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -65,7 +64,6 @@ namespace BasicFinance.Api.Features.Accounts
         /// Unrecognized time period values fall back to <see cref="TimePeriod.Monthly"/>.
         /// A <see cref="BadRequest"/> is returned when the institution does not exist.
         /// </returns>
-        [Authorize]
         [WolverineGet("api/accounts/institution/{institutionId:int}/summary")]
         public static async Task<Results<Ok<InstitutionSummaryResponse>, BadRequest<string>>> HandleAsync(
             [FromRoute] int institutionId,

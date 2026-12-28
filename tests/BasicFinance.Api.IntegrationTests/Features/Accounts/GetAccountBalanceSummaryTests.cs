@@ -1,3 +1,4 @@
+using System.Net;
 using BasicFinance.Api.IntegrationTests.Helpers;
 using BasicFinance.Api.IntegrationTests.Infrastructure.Extensions;
 using BasicFinance.Api.IntegrationTests.Infrastructure.Factories;
@@ -291,23 +292,15 @@ public class GetAccountBalanceSummaryTests : ApiTestFixtureBase
     }
 
     [Fact]
-    public async Task GetAccountBalanceSummary_UnrecognizedTimePeriod_FallsBackToMonthly()
+    public async Task GetAccountBalanceSummary_UnrecognizedTimePeriod_ReturnsBadRequest()
     {
         // Arrange
         const string parameters = "recordedDate=2026-08-05&timePeriod=Annualish";
-        var account = AccountFactory.Create(AuthenticatedUserId, accountName: "Fallback Checking");
-        await DbContext.SeedAsync(account, CancellationToken);
-        var ledger = AccountLedgerFactory.CreateFor(account, 1000m, new DateTimeOffset(2026, 8, 5, 0, 0, 0, TimeSpan.Zero));
-        await DbContext.SeedAsync(ledger, CancellationToken);
 
         // Act
-        var result = await HttpClient.GetResultAsync<AccountBalanceSummaryResponseDto>($"/api/accounts/balance-summary?{parameters}", CancellationToken);
+        var response = await HttpClient.GetAsync($"/api/accounts/balance-summary?{parameters}", CancellationToken);
 
         // Assert
-        Assert.Equal(1000m, result.CurrentPeriodBreakdown.Balance);
-        Assert.Equal(new DateOnly(2026, 8, 1), result.CurrentPeriodStart);
-        Assert.Equal(new DateOnly(2026, 9, 1), result.CurrentPeriodEnd);
-        Assert.Equal(new DateOnly(2026, 7, 1), result.PreviousPeriodStart);
-        Assert.Equal(new DateOnly(2026, 8, 1), result.PreviousPeriodEnd);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

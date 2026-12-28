@@ -1,6 +1,5 @@
 ﻿using BasicFinance.Api.Common.Authentication;
 using BasicFinance.Infrastructure;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +22,6 @@ namespace BasicFinance.Api.Features.Spreadsheets
         /// Returns <see cref="NoContent"/> when the spreadsheet is successfully deactivated,
         /// or <see cref="NotFound"/> when the specified spreadsheet does not exist or is not accessible.
         /// </returns>
-        [Authorize]
         [WolverineDelete("api/spreadsheets/{spreadsheetId:guid}")]
         public static async Task<Results<NoContent, NotFound<string>>> HandleAsync(
             Guid spreadsheetId,

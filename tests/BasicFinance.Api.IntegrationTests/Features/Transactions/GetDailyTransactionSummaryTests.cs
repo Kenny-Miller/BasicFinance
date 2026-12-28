@@ -1,3 +1,4 @@
+using System.Net;
 using BasicFinance.Api.IntegrationTests.Helpers;
 using BasicFinance.Api.IntegrationTests.Infrastructure.Extensions;
 using BasicFinance.Api.IntegrationTests.Infrastructure.Factories;
@@ -114,17 +115,16 @@ public class GetDailyTransactionSummaryTests : ApiTestFixtureBase
     }
 
     [Fact]
-    public async Task GetDailyTransactionSummary_UnrecognizedTimePeriod_FallsBackToMonthly()
+    public async Task GetDailyTransactionSummary_UnrecognizedTimePeriod_ReturnsBadRequest()
     {
         // Arrange
         const string parameters = "recordedDate=2026-08-05&timePeriod=Annualish";
 
         // Act
-        var result = await HttpClient.GetResultAsync<DailySummaryResponseDto>($"/api/transactions/daily-summary?{parameters}", CancellationToken);
+        var response = await HttpClient.GetAsync($"/api/transactions/daily-summary?{parameters}", CancellationToken);
 
         // Assert
-        Assert.Equal(new DateOnly(2026, 8, 1), result.CurrentStart);
-        Assert.Equal(31, result.CurrentPeriod.Count);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

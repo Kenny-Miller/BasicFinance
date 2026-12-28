@@ -9,12 +9,12 @@ using BasicFinance.Infrastructure.Extensions;
 using BasicFinance.ServiceDefaults;
 using BasicFinance.SharedServiceDefaults;
 using ImTools;
+using JasperFx;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Wolverine;
 using Wolverine.FluentValidation;
 using Wolverine.Http;
-using Wolverine.Http.FluentValidation;
 using Wolverine.RabbitMQ;
 using ExchangeType = Wolverine.RabbitMQ.ExchangeType;
 
@@ -31,6 +31,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 builder.Services.AddOpenApi(options =>
 {
     options.AddOperationTransformer<CamelCaseQueryParameterTransformer>();
+    options.AddOperationTransformer<BearerSecurityTransformer>();
     options.AddSchemaTransformer<ComputedPropertyRequiredTransformer>();
 });
 builder.Services.AddAuthorization();
@@ -84,14 +85,15 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference(options =>
-        options.AddPreferredSecuritySchemes("Bearer"));
+        options.AddPreferredSecuritySchemes(BearerSecurityTransformer.SchemeName));
 }
 
 // Configure Wolvering HTTP
 app.MapWolverineEndpoints(opts =>
 {
+    opts.RequireAuthorizeOnAll();
     opts.AddMiddleware(typeof(AuthenticatedUserMiddleware));
-    opts.UseFluentValidationProblemDetailMiddleware();
+    opts.AddPolicy<EndpointNamingPolicy>();
 });
 
 app.UseHttpsRedirection();
@@ -101,9 +103,9 @@ app.UseAuthorization();
 
 app.MapGet("/users/me", async (IMessageBus messageBus, ClaimsPrincipal claimsPrincipal) =>
 {
-    Dictionary<string, string> claims = claimsPrincipal.Claims.ToDictionary(c => c.Type, c => c.Value);
+    var claims = claimsPrincipal.Claims.ToDictionary(c => c.Type, c => c.Value);
     return claims;
 })
 .RequireAuthorization();
 
-await app.RunAsync();
+return await app.RunJasperFxCommands(args);

@@ -2,6 +2,7 @@ using BasicFinance.Api.IntegrationTests.Infrastructure.Handlers;
 using BasicFinance.Infrastructure;
 using BasicFinance.Infrastructure.Clients;
 using BasicFinance.SharedServiceDefaults;
+using JasperFx.CommandLine;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -101,6 +102,9 @@ public sealed class ApiClassFixture : IAsyncLifetime
     /// <returns></returns>
     private void CreateClassFixtureFactory()
     {
+        // Program ends in RunJasperFxCommands, which only starts the host for the factory when told to.
+        JasperFxEnvironment.AutoStartHost = true;
+
         _factory = new WebApplicationFactory<Program>()
             .WithWebHostBuilder(webHostBuilder =>
             {

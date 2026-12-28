@@ -3,6 +3,7 @@ using BasicFinance.Infrastructure.Clients;
 using BasicFinance.Infrastructure.Extensions;
 using BasicFinance.ServiceDefaults;
 using BasicFinance.SharedServiceDefaults;
+using JasperFx;
 using Microsoft.EntityFrameworkCore;
 using Wolverine;
 using Wolverine.RabbitMQ;
@@ -32,4 +33,4 @@ builder.UseWolverine(x =>
 });
 
 var app = builder.Build();
-await app.RunAsync();
+return await app.RunJasperFxCommands(args);
