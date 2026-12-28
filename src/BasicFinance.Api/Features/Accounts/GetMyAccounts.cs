@@ -1,7 +1,6 @@
 using BasicFinance.Api.Common.Authentication;
 using BasicFinance.Infrastructure;
 using BasicFinance.Infrastructure.Entities;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Wolverine.Http;
@@ -22,7 +21,6 @@ namespace BasicFinance.Api.Features.Accounts
         /// <returns>
         /// Returns <see cref="Ok{TValue}"/> with a list of <see cref="AccountDto"/> when successful.
         /// </returns>
-        [Authorize]
         [WolverineGet("api/my/accounts")]
         public static async Task<Ok<List<AccountDto>>> HandleAsync(
             AuthenticatedUser user,

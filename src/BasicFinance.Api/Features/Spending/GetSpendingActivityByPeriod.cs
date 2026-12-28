@@ -3,7 +3,6 @@ using BasicFinance.Domain.Enums;
 using BasicFinance.Domain.Extensions;
 using BasicFinance.Infrastructure;
 using BasicFinance.Infrastructure.Enums;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -57,7 +56,6 @@ namespace BasicFinance.Api.Features.Spending
         /// Returns <see cref="Ok{TValue}"/> with <see cref="SpendingByPeriod"/> when successful,
         /// or <see cref="BadRequest"/> on failure.
         /// </returns>
-        [Authorize]
         [WolverineGet("api/spending/activity-by-period")]
         public static async Task<Ok<SpendingByPeriod>> HandleAsync(
             [FromQuery] Request request,

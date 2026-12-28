@@ -1,7 +1,6 @@
 ﻿using BasicFinance.Api.Common.Authentication;
 using BasicFinance.Infrastructure;
 using BasicFinance.Infrastructure.Enums;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Wolverine.Http;
@@ -44,7 +43,6 @@ namespace BasicFinance.Api.Features.Spending
         /// Returns <see cref="Ok{TValue}"/> with spending summary when successful,
         /// or <see cref="BadRequest"/> when no transactions exist.
         /// </returns>
-        [Authorize]
         [WolverineGet("api/spending/over-time-summary")]
         public static async Task<Results<Ok<SpendingOverTimeSummaryResponse>, BadRequest<string>>> HandleAsync(
             AuthenticatedUser user,

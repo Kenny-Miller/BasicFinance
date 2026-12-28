@@ -3,7 +3,6 @@ using BasicFinance.Domain.Enums;
 using BasicFinance.Domain.Extensions;
 using BasicFinance.Infrastructure;
 using BasicFinance.Infrastructure.Enums;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -66,7 +65,6 @@ public static class GetCashflowOverTime
     /// <param name="dbContext">Application <see cref="AppDbContext"/> used to query persisted data.</param>
     /// <param name="cancellationToken">Cancellation token for the request.</param>
     /// <returns>Returns <see cref="Ok{TValue}"/> with the monthly cash flow.</returns>
-    [Authorize]
     [WolverineGet("api/insights/cashflow-over-time")]
     public static async Task<Ok<GetCashflowOverTimeResponse>> HandleAsync(
         [FromQuery] GetCashflowOverTimeRequest request,

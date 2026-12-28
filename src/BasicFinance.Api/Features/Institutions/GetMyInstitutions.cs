@@ -1,6 +1,5 @@
 using BasicFinance.Api.Common.Authentication;
 using BasicFinance.Infrastructure;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Wolverine.Http;
@@ -34,7 +33,6 @@ namespace BasicFinance.Api.Features.Institutions
         /// <returns>
         /// Returns <see cref="Ok{TValue}"/> with a list of <see cref="GetMyInstitutionsResponse"/> when successful.
         /// </returns>
-        [Authorize]
         [WolverineGet("api/my/institutions")]
         public static async Task<Ok<List<GetMyInstitutionsResponse>>> HandleAsync(
             AuthenticatedUser user,

@@ -5,7 +5,6 @@ using BasicFinance.Domain.Queries;
 using BasicFinance.Infrastructure;
 using BasicFinance.Infrastructure.Entities;
 using BasicFinance.Infrastructure.Extensions;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -63,7 +62,6 @@ namespace BasicFinance.Api.Features.Transactions
         /// Returns <see cref="Ok{TValue}"/> with a <see cref="ListResult{TValue}"/> of <see cref="TransactionDto"/> when successful,
         /// or <see cref="BadRequest"/> on failure.
         /// </returns>
-        [Authorize]
         [WolverineGet("api/transactions")]
         public static async Task<Ok<ListResult<TransactionDto>>> HandleAsync(
             [FromQuery] Request request,

@@ -4,7 +4,6 @@ using BasicFinance.Domain.Queries;
 using BasicFinance.Infrastructure;
 using BasicFinance.Infrastructure.Entities;
 using BasicFinance.Infrastructure.Extensions;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -39,7 +38,6 @@ namespace BasicFinance.Api.Features.Institutions
         /// <returns>
         /// Returns <see cref="Ok{TValue}"/> with a <see cref="ListResult{TValue}"/> of <see cref="InstitutionDto"/> when successful.
         /// </returns>
-        [Authorize]
         [WolverineGet("api/institutions")]
         public static async Task<Ok<ListResult<InstitutionDto>>> HandleAsync(
             [FromQuery] Request request,

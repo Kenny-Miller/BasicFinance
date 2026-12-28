@@ -3,7 +3,6 @@ using BasicFinance.Domain.Enums;
 using BasicFinance.Domain.Extensions;
 using BasicFinance.Infrastructure;
 using BasicFinance.Infrastructure.Entities;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -77,7 +76,6 @@ namespace BasicFinance.Api.Features.Transactions
         /// with no activity, including when no transactions match the requested filters.
         /// Unrecognized time period values fall back to <see cref="TimePeriod.Monthly"/>.
         /// </returns>
-        [Authorize]
         [WolverineGet("api/transactions/daily-summary")]
         public static async Task<Ok<DailySummaryResponse>> HandleAsync(
             [FromQuery] Request request,

@@ -4,7 +4,6 @@ using BasicFinance.Infrastructure;
 using BasicFinance.Infrastructure.Entities;
 using BasicFinance.Infrastructure.Extensions;
 using FluentValidation;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Wolverine.Http;
@@ -35,7 +34,6 @@ namespace BasicFinance.Api.Features.Spreadsheets
         /// Returns <see cref="Ok{TValue}"/> with a list of <see cref="UserGoogleSpreadsheet"/> when successful,
         /// or <see cref="BadRequest"/> on failure.
         /// </returns>
-        [Authorize]
         [WolverineGet("api/spreadsheets")]
         public static async Task<Ok<ListResult<UserGoogleSpreadSheetDto>>> HandleAsync(
             AuthenticatedUser user,

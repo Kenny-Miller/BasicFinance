@@ -17,7 +17,7 @@ var basicFinanceDbServer = builder.AddPostgres(
     .WithPgAdmin()
     .AddDatabase(ServiceDiscoveryNames.BasicFinanceDb);
 
-_ = builder.AddProject<Projects.BasicFinance_MigrationWorker>("migration")
+_ = builder.AddDotnetProject("migration", "../BasicFinance.MigrationWorker/BasicFinance.MigrationWorker.csproj")
        .WaitFor(basicFinanceDbServer)
        .WithReference(basicFinanceDbServer);
 
@@ -66,7 +66,7 @@ var rabbitmq = builder.AddRabbitMQ(ServiceDiscoveryNames.RabbitMq, rabbitmqAdmin
     .WithManagementPlugin();
 
 var googleServiceAccountCredentialFile = builder.AddParameter("google-service-account-credential-file");
-var api = builder.AddProject<Projects.BasicFinance_Api>("api")
+var api = builder.AddDotnetProject("api", "../BasicFinance.Api/BasicFinance.Api.csproj")
     .WithChildRelationship(googleServiceAccountCredentialFile)
     .WithReference(keycloak)
     .WithReference(basicFinanceDbServer)
@@ -80,7 +80,7 @@ var api = builder.AddProject<Projects.BasicFinance_Api>("api")
     .WithExternalHttpEndpoints()
     .PublishAsDockerFile();
 
-_ = builder.AddProject<Projects.BasicFinance_DataProcessor>("dataProcessor")
+_ = builder.AddDotnetProject("dataProcessor", "../BasicFinance.DataProcessor/BasicFinance.DataProcessor.csproj")
     .WithChildRelationship(googleServiceAccountCredentialFile)
     .WithReference(basicFinanceDbServer)
     .WithReference(rabbitmq)

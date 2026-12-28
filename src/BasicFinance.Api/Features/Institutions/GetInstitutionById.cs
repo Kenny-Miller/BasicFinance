@@ -1,6 +1,5 @@
 ﻿using BasicFinance.Infrastructure;
 using BasicFinance.Infrastructure.Entities;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +22,6 @@ public static class GetInstitutionById
     /// Returns <see cref="Ok{TValue}"/> when successful,
     /// or <see cref="BadRequest"/> on failure.
     /// </returns>
-    [Authorize]
     [WolverineGet("api/institutions/{institutionId:int}")]
     public static async Task<Results<Ok<InstitutionDto>, BadRequest<string>>> HandleAsync(
         [FromRoute] int institutionId,

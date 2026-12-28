@@ -1,5 +1,4 @@
 using BasicFinance.Infrastructure;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Wolverine.Http;
@@ -32,7 +31,6 @@ public static class GetReferenceData
     /// <returns>
     /// Returns <see cref="Ok{TValue}"/> with the <see cref="ReferenceDataDto"/> when successful.
     /// </returns>
-    [Authorize]
     [WolverineGet("api/reference-data")]
     public static async Task<Ok<ReferenceDataDto>> HandleAsync(
         AppDbContext dbContext,
