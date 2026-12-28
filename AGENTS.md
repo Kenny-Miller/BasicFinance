@@ -2,7 +2,7 @@
 
 ## Architecture
 
-.NET 10 Aspire app with an Angular 21 SPA (`src/BasicFinance.Client`). `BasicFinance.AppHost` orchestrates everything (entry point `AppHost.cs`) and provisions PostgreSQL, Keycloak and RabbitMQ. `BasicFinance.MigrationWorker` applies EF Core migrations on startup. Service discovery names live in `BasicFinance.SharedServiceDefaults/ServiceDiscoveryNames.cs`.
+.NET 11 Aspire app with an Angular 21 SPA (`src/BasicFinance.Client`). `BasicFinance.AppHost` orchestrates everything (entry point `AppHost.cs`) and provisions PostgreSQL, Keycloak and RabbitMQ. `BasicFinance.MigrationWorker` applies EF Core migrations on startup. Service discovery names live in `BasicFinance.SharedServiceDefaults/ServiceDiscoveryNames.cs`.
 
 ## Developer Commands
 
@@ -25,6 +25,7 @@ vp fmt                                          # write formatting
 - **OAuth issuer**: Hardcoded to `https://localhost:8080/realms/basic-hub` in `src/BasicFinance.Client/src/app/core/auth/auth.config.ts`.
 - **Google credentials**: `GOOGLE_APPLICATION_CREDENTIALS` env var must point to a service account JSON file for both Api and DataProcessor.
 - **EF Core migrations**: Located in `src/BasicFinance.Infrastructure/Migrations/`. Scaffold from that project directory.
+- **Wolverine generated code**: Outside Development, Wolverine loads pre-generated handlers from `Internal/Generated/` of Api and DataProcessor and fails at startup if any are missing. The folder is git-ignored, so every deployment must generate it before `dotnet publish`: delete the folder, then run `dotnet run --no-launch-profile -- codegen write` from the project directory with `ASPNETCORE_ENVIRONMENT=Development`. Do the same to run a Release build outside Development locally. Development and the tests generate handlers at runtime and don't need it. Only Release builds compile the folder, so delete a stale local copy if it breaks one. Never hand-edit it.
 - **System data**: `src/BasicFinance.Infrastructure/Seeding/SystemData.cs` is what the lookup tables (account types, transaction types, category kinds, categories) and institutions must contain. MigrationWorker applies it on every `MigrateAsync` through `UseAsyncSeeding`, so change live system data there; a migration is only needed for schema changes. Rows not listed are deactivated.
 
 ## Conventions
@@ -33,6 +34,7 @@ vp fmt                                          # write formatting
 
 - NuGet versions go in `Directory.Packages.props` (central package management), never in a `.csproj`.
 - API routes: kebab-case segments, no trailing slashes, camelCase path params.
+- API endpoints: one class per endpoint directly in `Features/<Feature>/`, with a class name unique across the API. `EndpointNamingPolicy` publishes the class name as the OpenAPI `operationId` (which names the generated client function) and the last namespace segment as the tag. All Wolverine endpoints require authorization, so don't add `[Authorize]`; use `[AllowAnonymous]` to opt out.
 
 ### Angular
 

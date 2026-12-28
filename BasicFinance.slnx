@@ -8,6 +8,8 @@
     <File Path="global.json" />
   </Folder>
   <Folder Name="/tests/">
+    <File Path="tests/AGENTS.md" />
+    <File Path="tests/README.md" />
     <Project Path="tests/BasicFinance.Api.IntegrationTests/BasicFinance.Api.IntegrationTests.csproj" Id="364937f3-e79e-46bc-98f9-f3da00c86ac7" />
     <Project Path="tests/BasicFinance.DataProcessor.IntegrationTests/BasicFinance.DataProcessor.IntegrationTests.csproj" />
     <Project Path="tests/BasicFinance.Domain.UnitTests/BasicFinance.Domain.UnitTests.csproj" />
